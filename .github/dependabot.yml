@@ -1,0 +1,32 @@
+version: 2
+updates:
+  [
+    {
+        package-ecosystem: pip,
+        directories: [ /, /asset-server, /pipelines/image ],
+        schedule: { interval: weekly, day: monday, time: 03:00, timezone: Etc/UTC },
+        open-pull-requests-limit: 5,
+        groups: { minor-and-patch: { patterns: [ "*" ], update-types: [ minor, patch ] } }
+      },
+    {
+        package-ecosystem: docker,
+        directories: [ /asset-server, /asset-server/generated-assets ],
+        schedule: { interval: weekly, day: monday, time: 03:00, timezone: Etc/UTC },
+        open-pull-requests-limit: 5,
+        groups: { minor-and-patch: { patterns: [ "*" ], update-types: [ minor, patch ] } }
+      },
+    {
+        package-ecosystem: docker-compose,
+        directories: [ /asset-server, /asset-server/generated-assets ],
+        schedule: { interval: weekly, day: monday, time: 03:00, timezone: Etc/UTC },
+        open-pull-requests-limit: 5,
+        groups: { minor-and-patch: { patterns: [ "*" ], update-types: [ minor, patch ] } }
+      },
+    {
+        package-ecosystem: github-actions,
+        directory: /,
+        schedule: { interval: weekly, day: monday, time: 03:00, timezone: Etc/UTC },
+        open-pull-requests-limit: 5,
+        groups: { minor-and-patch: { patterns: [ "*" ], update-types: [ minor, patch ] } }
+      }
+  ]
