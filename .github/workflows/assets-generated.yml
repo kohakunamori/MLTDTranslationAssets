@@ -47,7 +47,7 @@ jobs:
     timeout-minutes: 45
     steps:
       - name: Checkout source commit
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           ref: main
           fetch-depth: 0
@@ -62,7 +62,7 @@ jobs:
             !/image-overlay/
 
       - name: Set up Python
-        uses: actions/setup-python@v7
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
         with:
           python-version: '3.11'
 
@@ -150,7 +150,7 @@ jobs:
       - name: Preserve manual image repack evidence
         if: always() && steps.gate.outputs.build == 'true' && steps.features.outputs.images_publication_enabled == 'true'
         continue-on-error: true
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: human-image-repack-audit
           path: |
@@ -163,7 +163,7 @@ jobs:
       - name: Restore the official object cache
         id: official-cache
         if: steps.gate.outputs.build == 'true'
-        uses: actions/cache/restore@v6
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
         with:
           path: .generated-work/official-by-content
           # v5 scopes text, image and event sources by logical name: the catalogue
@@ -216,7 +216,7 @@ jobs:
       - name: Save the official object cache
         if: success() && steps.gate.outputs.build == 'true' && steps.official-cache.outputs.cache-hit != 'true'
         continue-on-error: true
-        uses: actions/cache/save@v6
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
         with:
           path: .generated-work/official-by-content
           key: ${{ steps.official-cache.outputs.cache-primary-key }}
