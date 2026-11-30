@@ -18,6 +18,7 @@ import threading
 import unittest
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from urllib.parse import unquote, urlsplit
 
 import pytest
 
@@ -66,7 +67,6 @@ class ServeReleaseTests(unittest.TestCase):
         self.root = self.base / "data"
         self.official_root = self.base / "official"
         self.legacy_root = self.base / "cn-version"
-        self.cdn_root = self.base / "cdn"
         self.digest = build_root(self.root)
 
         # The official archive holds originals for the bundles this release does not
@@ -78,29 +78,28 @@ class ServeReleaseTests(unittest.TestCase):
         overlay = self.legacy_root / VERSION / "jp-android" / OFFICIAL_ONLY
         overlay.parent.mkdir(parents=True, exist_ok=True)
         overlay.write_bytes(b"legacy cn overlay")
-        cdn = self.cdn_root / VERSION / "production" / "2018" / "Android" / "only-on-cdn.unity3d"
-        cdn.parent.mkdir(parents=True, exist_ok=True)
-        cdn.write_bytes(b"official from the cdn")
+        cdn_files = {
+            f"{VERSION}/production/2018/Android/only-on-cdn.unity3d":
+                b"official from the cdn",
+        }
 
         cdn_hits: list[str] = []
         self.cdn_hits = cdn_hits
-        cdn_root = self.cdn_root
-
         class CdnHandler(BaseHTTPRequestHandler):
             def log_message(self, fmt, *args):
                 pass
 
             def do_GET(self):
                 cdn_hits.append(self.path)
-                candidate = cdn_root / self.path.lstrip("/")
-                if candidate.is_file():
-                    body = candidate.read_bytes()
-                    self.send_response(200)
-                    self.send_header("Content-Length", str(len(body)))
-                    self.end_headers()
-                    self.wfile.write(body)
-                else:
+                requested = unquote(urlsplit(self.path).path).lstrip("/")
+                body = cdn_files.get(requested)
+                if body is None:
                     self.send_error(404)
+                    return
+                self.send_response(200)
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
 
         self.cdn = ThreadingHTTPServer(("127.0.0.1", 0), CdnHandler)
         threading.Thread(target=self.cdn.serve_forever, daemon=True).start()
@@ -172,6 +171,17 @@ class ServeReleaseTests(unittest.TestCase):
         status, _, body = self.request(f"/assets/{VERSION}/production/2018/Android/only-on-cdn.unity3d")
         self.assertEqual((status, body), (200, b"official from the cdn"))
         self.assertEqual(len(self.cdn_hits), before, "the second request must come from the cache")
+
+    def test_the_cdn_fixture_refuses_encoded_parent_traversal(self):
+        (self.base / "outside-cdn").write_bytes(b"must not be served")
+        conn = http.client.HTTPConnection("127.0.0.1", self.cdn.server_port, timeout=5)
+        try:
+            conn.request("GET", f"/%2e%2e/{VERSION}/outside-cdn")
+            response = conn.getresponse()
+            self.assertEqual(response.status, 404)
+            self.assertNotIn(b"must not be served", response.read())
+        finally:
+            conn.close()
 
     def test_an_object_missing_from_the_pool_is_not_invented(self):
         (self.root / serve_release.OBJECT_DIRNAME / self.digest).unlink()

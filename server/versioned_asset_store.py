@@ -682,7 +682,7 @@ class VersionedAssetStore:
             if self.sha256_file(destination) != sha256.lower():
                 raise IOError("existing CAS object hash does not match its key")
             part.unlink(missing_ok=True)
-            destination.chmod(0o644)
+            destination.chmod(0o600)
             return destination
 
         try:
@@ -699,7 +699,7 @@ class VersionedAssetStore:
             # creation still preserves the no-overwrite invariant.
             flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL
             try:
-                fd = os.open(destination, flags, 0o644)
+                fd = os.open(destination, flags, 0o600)
             except FileExistsError:
                 if destination.stat().st_size != part.stat().st_size:
                     raise IOError("raced CAS object has a different size")
@@ -717,7 +717,7 @@ class VersionedAssetStore:
                     raise
         finally:
             part.unlink(missing_ok=True)
-        destination.chmod(0o644)
+        destination.chmod(0o600)
         return destination
 
     def mark_complete(self, version: str, scope: str, complete: bool):

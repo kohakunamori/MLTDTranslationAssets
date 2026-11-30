@@ -24,7 +24,7 @@ def _link_exact(source: Path, destination: Path, expected_size: int) -> None:
         raise FileNotFoundError(source)
     if source.stat().st_size != expected_size:
         raise IOError(f"CAS size mismatch for {source.name}")
-    source.chmod(0o644)
+    source.chmod(0o600)
     destination.parent.mkdir(parents=True, exist_ok=True)
     try:
         os.link(source, destination)
@@ -117,7 +117,7 @@ def materialize(args) -> int:
             encoding="utf-8",
         )
         for dirpath, _dirnames, _filenames in os.walk(staging_root):
-            os.chmod(dirpath, 0o755)
+            os.chmod(dirpath, 0o700)
         if final_root.exists():
             final_root.mkdir(parents=True, exist_ok=True)
             os.replace(staging_scope, final_scope)

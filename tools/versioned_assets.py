@@ -298,7 +298,7 @@ class Client:
             )
             self.remember_checksum(md5, size, sha256)
             part.unlink(missing_ok=True)
-            source.chmod(0o644)
+            source.chmod(0o600)
             return {
                 "name": name,
                 "status": "reused",
@@ -379,7 +379,7 @@ class Client:
         if not force and digest:
             destination = self.store.object_path(digest)
             if destination.is_file() and destination.stat().st_size == int(row.get("size") or -1):
-                destination.chmod(0o644)
+                destination.chmod(0o600)
                 return {
                     "name": name,
                     "status": "cached",

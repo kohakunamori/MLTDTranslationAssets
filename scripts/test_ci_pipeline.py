@@ -145,10 +145,10 @@ def test_checkout_uses_actual_source_then_latest_published_metadata():
     parent = workflow('auto-track-jp-assets.yml')['jobs']
     for key in ('resolve-target', 'freeze'):
         checkout = next(s for s in parent[key]['steps'] if s.get('uses', '').startswith('actions/checkout'))
-        assert checkout['with']['ref'] == '${{ needs.plan.outputs.source_commit }}'
+        assert checkout['with']['ref'] == '${{ github.sha }}'
     translate = workflow('llm-translate-assets.yml')['jobs']
-    assert translate['prepare']['steps'][0]['with']['ref'] == '${{ inputs.source_commit }}'
-    assert translate['draft']['steps'][0]['with']['ref'] == '${{ needs.prepare.outputs.source_commit }}'
+    assert translate['prepare']['steps'][0]['with']['ref'] == '${{ github.sha }}'
+    assert translate['draft']['steps'][0]['with']['ref'] == '${{ github.sha }}'
     handoff = next(s for s in translate['prepare']['steps'] if s.get('id') == 'handoff')
     assert 'git rev-parse HEAD' in handoff['run']
     for child, job in [('assets-generated.yml', 'build'), ('cloudflare-gateway.yml', 'deploy')]:

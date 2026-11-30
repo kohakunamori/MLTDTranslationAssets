@@ -57,6 +57,9 @@ class LlmTranslateWorkflowTests(unittest.TestCase):
 
     def test_official_bundles_never_reach_the_translation_job(self):
         checkout = self.job['steps'][0]['with']
+        prepare_checkout = self.prepare['steps'][0]['with']
+        self.assertEqual(prepare_checkout['ref'], '${{ github.sha }}')
+        self.assertEqual(checkout['ref'], '${{ github.sha }}')
         self.assertIn('!/image-overlay/', checkout['sparse-checkout'])
         self.assertEqual(self.prepare['runs-on'], 'ubuntu-latest')
         # Both jobs use standard GitHub-hosted runners. The bulk trees stay
@@ -70,13 +73,23 @@ class LlmTranslateWorkflowTests(unittest.TestCase):
         self.assertNotIn('Extract event-unit dialogue', draft_names)
         verify = self.steps['Verify and materialize synchronized text sources']['run']
         self.assertIn('--sha256 "$HANDOFF_SHA256"', verify)
-        save = self.steps['Save exact-run text handoff']['with']
-        restore = self.steps['Restore exact-run text handoff']['with']
-        self.assertEqual(save['key'], restore['key'])
-        self.assertEqual(save['path'], '.mltd-text-handoff')
-        self.assertEqual(restore['path'], save['path'])
-        self.assertNotIn('restore-keys', restore)
-        self.assertIs(restore['fail-on-cache-miss'], True)
+        for job in (self.prepare, self.job):
+            bind = next(step for step in job['steps']
+                        if step.get('name') == 'Require the event commit to match the frozen source')
+            self.assertIn('git rev-parse HEAD', bind['run'])
+            self.assertEqual(bind['env']['EXPECTED_SOURCE_COMMIT'],
+                             '${{ inputs.source_commit }}' if job is self.prepare
+                             else '${{ needs.prepare.outputs.source_commit }}')
+        save = self.steps['Upload exact-run text handoff']
+        restore = self.steps['Download exact-run text handoff']
+        self.assertTrue(save['uses'].startswith('actions/upload-artifact@'))
+        self.assertTrue(restore['uses'].startswith('actions/download-artifact@'))
+        self.assertEqual(save['with']['name'], restore['with']['name'])
+        saved_path = save['with']['path']
+        self.assertEqual(saved_path, restore['with']['path'])
+        self.assertEqual(saved_path, '.mltd-text-handoff')
+        self.assertNotIn('actions/cache', self.text)
+        self.assertNotIn('enable-cache', self.text)
 
     def test_partial_item_failures_do_not_discard_accepted_rows(self):
         translate = self.steps["Translate the queue in bounded rounds"]

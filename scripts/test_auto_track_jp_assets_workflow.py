@@ -123,6 +123,14 @@ class TrackingContractTest(unittest.TestCase):
         self.assertFalse(any("gh workflow run" in step.get("run", "")
                              for key in ("resolve-target", "freeze") for step in jobs[key]["steps"]))
 
+    def test_privileged_jobs_checkout_the_event_commit_before_binding_source(self):
+        doc = yaml.safe_load(WORKFLOW.read_text(encoding="utf-8"))
+        for name in ("resolve-target", "freeze"):
+            checkout = next(step for step in doc["jobs"][name]["steps"]
+                            if step.get("name", "").startswith("Checkout"))
+            self.assertEqual(checkout["with"]["ref"], "${{ github.sha }}")
+            self.assertNotIn("needs.plan.outputs.source_commit", checkout["with"]["ref"])
+
 @pytest.mark.slow
 @pytest.mark.workflow_contract
 class FreezeSandboxTest(unittest.TestCase):
