@@ -12,6 +12,7 @@ import time
 from collections import defaultdict
 from dataclasses import dataclass, field
 from pathlib import Path
+from urllib.parse import urlsplit
 from typing import Any, Callable
 
 import httpx
@@ -339,12 +340,14 @@ def normalize_endpoint(spec: dict[str, Any], protocol: str) -> str:
     base = str(spec.get("base_url", "")).strip().rstrip("/")
     if not base:
         raise ValueError("model requires endpoint or base_url")
+    parsed_base = urlsplit(base)
+    hostname = parsed_base.hostname
 
     # OpenRouter's public OpenAI-compatible root is /api/v1.  Accept the
     # common /v1 shorthand (and either fully-qualified protocol endpoint) but
     # normalize it before choosing Chat Completions vs Responses.  This keeps
     # a protocol switch from silently producing https://openrouter.ai/v1/... .
-    if "openrouter.ai" in base.lower():
+    if hostname == "openrouter.ai":
         for suffix in ("/chat/completions", "/responses"):
             if base.endswith(suffix):
                 base = base[: -len(suffix)].rstrip("/")
@@ -360,7 +363,7 @@ def normalize_endpoint(spec: dict[str, Any], protocol: str) -> str:
     if protocol == "responses":
         if base.endswith("/chat/completions"):
             base = base[: -len("/chat/completions")]
-        if "api.deepseek.com" in base:
+        if hostname == "api.deepseek.com":
             if base.endswith("/v1"):
                 base = base[:-3]
             return base.rstrip("/") + "/responses"
