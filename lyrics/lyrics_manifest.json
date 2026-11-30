@@ -5,7 +5,7 @@
   "counts": {
     "total_songs": 498,
     "total_slots": 14341,
-    "translated_slots": 12629,
+    "translated_slots": 12658,
     "english_bypass_slots": 1683
   },
   "songs": [
@@ -327,7 +327,7 @@
     {
       "bundle": "scrobj_dadada.unity3d",
       "slots": 30,
-      "translated": 0
+      "translated": 29
     },
     {
       "bundle": "scrobj_datpri.unity3d",
