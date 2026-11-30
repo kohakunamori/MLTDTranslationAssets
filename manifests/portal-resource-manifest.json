@@ -53375,8 +53375,8 @@
       "bundles": {
         "MB_jp.gtx": {
           "pending": 0,
-          "total": 10232,
-          "translated": 10232,
+          "total": 10264,
+          "translated": 10264,
           "untranslated": 0
         }
       },
@@ -53389,8 +53389,8 @@
       "pending": 0,
       "reused": 0,
       "suggested": 0,
-      "total": 10232,
-      "translated": 10232,
+      "total": 10264,
+      "translated": 10264,
       "unit": "句",
       "untranslated": 0
     },
@@ -55049,8 +55049,8 @@
         },
         "MD_jp.gtx": {
           "pending": 0,
-          "total": 119155,
-          "translated": 119155,
+          "total": 119556,
+          "translated": 119556,
           "untranslated": 0
         },
         "guest_001_after_202xxx_jp.gtx": {
@@ -77983,8 +77983,8 @@
       "pending": 0,
       "reused": 0,
       "suggested": 0,
-      "total": 189759,
-      "translated": 189759,
+      "total": 190160,
+      "translated": 190160,
       "unit": "句",
       "untranslated": 0
     },
@@ -77993,9 +77993,9 @@
       "bundles": {
         "CM_jp.gtx": {
           "pending": 0,
-          "total": 26769,
-          "translated": 26769,
-          "untranslated": 0
+          "total": 26820,
+          "translated": 26819,
+          "untranslated": 1
         }
       },
       "description": "事务所各房间触碰与日常工作台词",
@@ -78007,10 +78007,10 @@
       "pending": 0,
       "reused": 0,
       "suggested": 0,
-      "total": 26769,
-      "translated": 26769,
+      "total": 26820,
+      "translated": 26819,
       "unit": "句",
-      "untranslated": 0
+      "untranslated": 1
     }
   ],
   "domains": [
@@ -78031,9 +78031,9 @@
     {
       "id": "dialogue",
       "pending": 0,
-      "total": 38024,
-      "translated": 38024,
-      "untranslated": 0
+      "total": 38107,
+      "translated": 38106,
+      "untranslated": 1
     },
     {
       "id": "story",
@@ -78045,29 +78045,29 @@
     {
       "id": "system",
       "pending": 0,
-      "total": 189759,
-      "translated": 189759,
+      "total": 190160,
+      "translated": 190160,
       "untranslated": 0
     }
   ],
-  "generated_at": "2026-11-30T06:07:31.066905+00:00",
+  "generated_at": "2026-11-30T15:03:18.135880+00:00",
   "kind": "assets",
   "release": {
-    "asset_version": "1079450",
-    "assets_commit": "f155609194bbfc41ba33adb29c1241b973f8c1ff",
-    "release_id": "assets-1079450",
+    "asset_version": "1079500",
+    "assets_commit": "0f75fc12ba228aa087f17ffaf48d7183cfd4b21e",
+    "release_id": "assets-1079500",
     "server_schema_version": "v1",
-    "source_manifest_sha256": "9ac2635897343c35216137503a7542786a539dfc6e57a130bc8efcde2b0f0e3c",
+    "source_manifest_sha256": "b45efc1ac22e76efb86af2c57a13616b64f0553720ccd00e4a3bc0125c7a686f",
     "status": "published",
-    "updated_at": "2026-11-30T15:00:04+09:00"
+    "updated_at": "2026-12-01T00:00:00+09:00"
   },
   "schema": "mltd.portal.resource-manifest/v1",
   "source": {
-    "commit": "f155609194bbfc41ba33adb29c1241b973f8c1ff",
+    "commit": "0f75fc12ba228aa087f17ffaf48d7183cfd4b21e",
     "generated_entry_count": 13694,
-    "generated_manifest_sha256": "9ac2635897343c35216137503a7542786a539dfc6e57a130bc8efcde2b0f0e3c",
+    "generated_manifest_sha256": "b45efc1ac22e76efb86af2c57a13616b64f0553720ccd00e4a3bc0125c7a686f",
     "repository": "kohakunamori/MLTDTranslationAssets",
-    "source_catalogue_sha256": "b33cf66fbff57473d474b664808d1e15b661269c1cef941eca9c2169db7d213b",
+    "source_catalogue_sha256": "cabd0371a740a7c15c9dabaa58010d8284d5eddbe71355bfbfd74ad8934d12a0",
     "summary": "github-assets-repository"
   },
   "summary_ready": true,
@@ -78076,8 +78076,8 @@
     "pending": 0,
     "reused": 0,
     "suggested": 0,
-    "total": 426583,
-    "translated": 426583,
-    "untranslated": 0
+    "total": 427067,
+    "translated": 427066,
+    "untranslated": 1
   }
 }
