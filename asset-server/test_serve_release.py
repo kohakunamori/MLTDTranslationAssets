@@ -18,6 +18,7 @@ import threading
 import unittest
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from urllib.parse import unquote, urlsplit
 
 import pytest
 
@@ -92,7 +93,13 @@ class ServeReleaseTests(unittest.TestCase):
 
             def do_GET(self):
                 cdn_hits.append(self.path)
-                candidate = cdn_root / self.path.lstrip("/")
+                requested = unquote(urlsplit(self.path).path).lstrip("/")
+                candidate = (cdn_root / requested).resolve()
+                try:
+                    candidate.relative_to(cdn_root.resolve())
+                except ValueError:
+                    self.send_error(404)
+                    return
                 if candidate.is_file():
                     body = candidate.read_bytes()
                     self.send_response(200)
@@ -172,6 +179,17 @@ class ServeReleaseTests(unittest.TestCase):
         status, _, body = self.request(f"/assets/{VERSION}/production/2018/Android/only-on-cdn.unity3d")
         self.assertEqual((status, body), (200, b"official from the cdn"))
         self.assertEqual(len(self.cdn_hits), before, "the second request must come from the cache")
+
+    def test_the_cdn_fixture_refuses_encoded_parent_traversal(self):
+        (self.base / "outside-cdn").write_bytes(b"must not be served")
+        conn = http.client.HTTPConnection("127.0.0.1", self.cdn.server_port, timeout=5)
+        try:
+            conn.request("GET", f"/%2e%2e/{VERSION}/outside-cdn")
+            response = conn.getresponse()
+            self.assertEqual(response.status, 404)
+            self.assertNotIn(b"must not be served", response.read())
+        finally:
+            conn.close()
 
     def test_an_object_missing_from_the_pool_is_not_invented(self):
         (self.root / serve_release.OBJECT_DIRNAME / self.digest).unlink()
