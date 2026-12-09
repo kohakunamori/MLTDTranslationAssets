@@ -11925,6 +11925,12 @@
           "translated": 19,
           "untranslated": 0
         },
+        "card_blst_024ann0744_jp.gtx": {
+          "pending": 0,
+          "total": 21,
+          "translated": 21,
+          "untranslated": 0
+        },
         "card_blst_025roc0034_jp.gtx": {
           "pending": 0,
           "total": 18,
@@ -13039,6 +13045,12 @@
           "pending": 0,
           "total": 22,
           "translated": 22,
+          "untranslated": 0
+        },
+        "card_blst_037nao0694_jp.gtx": {
+          "pending": 0,
+          "total": 20,
+          "translated": 20,
           "untranslated": 0
         },
         "card_blst_038chz0034_jp.gtx": {
@@ -14323,8 +14335,8 @@
       "pending": 0,
       "reused": 0,
       "suggested": 0,
-      "total": 15800,
-      "translated": 15800,
+      "total": 15841,
+      "translated": 15841,
       "unit": "句",
       "untranslated": 0
     },
@@ -19887,6 +19899,12 @@
           "translated": 19,
           "untranslated": 0
         },
+        "card_episode_021mat0742_jp.gtx": {
+          "pending": 0,
+          "total": 9,
+          "translated": 9,
+          "untranslated": 0
+        },
         "card_episode_022ser0011_jp.gtx": {
           "pending": 0,
           "total": 6,
@@ -20743,6 +20761,12 @@
           "pending": 0,
           "total": 10,
           "translated": 10,
+          "untranslated": 0
+        },
+        "card_episode_024ann0744_jp.gtx": {
+          "pending": 0,
+          "total": 20,
+          "translated": 20,
           "untranslated": 0
         },
         "card_episode_025roc0011_jp.gtx": {
@@ -21877,6 +21901,12 @@
           "pending": 0,
           "total": 21,
           "translated": 21,
+          "untranslated": 0
+        },
+        "card_episode_028ari0713_jp.gtx": {
+          "pending": 0,
+          "total": 18,
+          "translated": 18,
           "untranslated": 0
         },
         "card_episode_029umi0011_jp.gtx": {
@@ -24369,6 +24399,12 @@
           "translated": 18,
           "untranslated": 0
         },
+        "card_episode_037nao0694_jp.gtx": {
+          "pending": 0,
+          "total": 20,
+          "translated": 20,
+          "untranslated": 0
+        },
         "card_episode_038chz0011_jp.gtx": {
           "pending": 0,
           "total": 7,
@@ -24925,6 +24961,12 @@
           "pending": 0,
           "total": 23,
           "translated": 23,
+          "untranslated": 0
+        },
+        "card_episode_039kon0753_jp.gtx": {
+          "pending": 0,
+          "total": 17,
+          "translated": 17,
           "untranslated": 0
         },
         "card_episode_040tam0011_jp.gtx": {
@@ -25708,6 +25750,12 @@
           "untranslated": 0
         },
         "card_episode_042miy0643_jp.gtx": {
+          "pending": 0,
+          "total": 18,
+          "translated": 18,
+          "untranslated": 0
+        },
+        "card_episode_042miy0673_jp.gtx": {
           "pending": 0,
           "total": 18,
           "translated": 18,
@@ -27043,6 +27091,12 @@
           "pending": 0,
           "total": 23,
           "translated": 23,
+          "untranslated": 0
+        },
+        "card_episode_047sub0653_jp.gtx": {
+          "pending": 0,
+          "total": 17,
+          "translated": 17,
           "untranslated": 0
         },
         "card_episode_048rei0011_jp.gtx": {
@@ -28411,8 +28465,8 @@
       "pending": 0,
       "reused": 0,
       "suggested": 0,
-      "total": 43985,
-      "translated": 43985,
+      "total": 44104,
+      "translated": 44104,
       "unit": "句",
       "untranslated": 0
     },
@@ -28421,8 +28475,8 @@
       "bundles": {
         "CD_jp.gtx": {
           "pending": 0,
-          "total": 25771,
-          "translated": 25771,
+          "total": 25831,
+          "translated": 25831,
           "untranslated": 0
         }
       },
@@ -28435,8 +28489,8 @@
       "pending": 0,
       "reused": 0,
       "suggested": 0,
-      "total": 25771,
-      "translated": 25771,
+      "total": 25831,
+      "translated": 25831,
       "unit": "句",
       "untranslated": 0
     },
@@ -50913,6 +50967,12 @@
           "translated": 1,
           "untranslated": 0
         },
+        "liveresult_024ann_004_5000_jp.gtx": {
+          "pending": 0,
+          "total": 1,
+          "translated": 1,
+          "untranslated": 0
+        },
         "liveresult_025roc_001_1000_jp.gtx": {
           "pending": 0,
           "total": 1,
@@ -51592,6 +51652,12 @@
           "untranslated": 0
         },
         "liveresult_037nao_004_1000_jp.gtx": {
+          "pending": 0,
+          "total": 1,
+          "translated": 1,
+          "untranslated": 0
+        },
+        "liveresult_037nao_004_5000_jp.gtx": {
           "pending": 0,
           "total": 1,
           "translated": 1,
@@ -52507,8 +52573,8 @@
       "pending": 0,
       "reused": 0,
       "suggested": 0,
-      "total": 481,
-      "translated": 481,
+      "total": 483,
+      "translated": 483,
       "unit": "句",
       "untranslated": 0
     },
@@ -53417,8 +53483,8 @@
       "bundles": {
         "MB_jp.gtx": {
           "pending": 0,
-          "total": 10304,
-          "translated": 10304,
+          "total": 10356,
+          "translated": 10356,
           "untranslated": 0
         }
       },
@@ -53431,8 +53497,8 @@
       "pending": 0,
       "reused": 0,
       "suggested": 0,
-      "total": 10304,
-      "translated": 10304,
+      "total": 10356,
+      "translated": 10356,
       "unit": "句",
       "untranslated": 0
     },
@@ -55091,8 +55157,8 @@
         },
         "MD_jp.gtx": {
           "pending": 0,
-          "total": 119630,
-          "translated": 119630,
+          "total": 119694,
+          "translated": 119694,
           "untranslated": 0
         },
         "guest_001_after_202xxx_jp.gtx": {
@@ -78055,8 +78121,8 @@
       "pending": 0,
       "reused": 0,
       "suggested": 0,
-      "total": 190514,
-      "translated": 190514,
+      "total": 190578,
+      "translated": 190578,
       "unit": "句",
       "untranslated": 0
     },
@@ -78096,15 +78162,15 @@
     {
       "id": "card",
       "pending": 0,
-      "total": 85556,
-      "translated": 85556,
+      "total": 85776,
+      "translated": 85776,
       "untranslated": 0
     },
     {
       "id": "dialogue",
       "pending": 0,
-      "total": 38218,
-      "translated": 38217,
+      "total": 38272,
+      "translated": 38271,
       "untranslated": 1
     },
     {
@@ -78117,29 +78183,29 @@
     {
       "id": "system",
       "pending": 0,
-      "total": 190514,
-      "translated": 190514,
+      "total": 190578,
+      "translated": 190578,
       "untranslated": 0
     }
   ],
-  "generated_at": "2026-12-09T03:02:58.026029+00:00",
+  "generated_at": "2026-12-09T06:02:33.929820+00:00",
   "kind": "assets",
   "release": {
-    "asset_version": "1079835",
-    "assets_commit": "014ae0efb95fe7ab207bb2d77504b181cfb98212",
-    "release_id": "assets-1079835",
+    "asset_version": "1079850",
+    "assets_commit": "2c87fbbba5e695d14c6da7dda8f694586a8e9c7d",
+    "release_id": "assets-1079850",
     "server_schema_version": "v1",
-    "source_manifest_sha256": "0f7d3500b309b9555bb3d90123e79b6058055edb6ede7c99f6211da20f32909d",
+    "source_manifest_sha256": "49f453b4630c1dfe306ab6b1a5f90dd1cbccd7bc4e35ab598d6eb2ed843834f5",
     "status": "published",
-    "updated_at": "2026-12-09T12:00:00+09:00"
+    "updated_at": "2026-12-09T15:00:00+09:00"
   },
   "schema": "mltd.portal.resource-manifest/v1",
   "source": {
-    "commit": "014ae0efb95fe7ab207bb2d77504b181cfb98212",
-    "generated_entry_count": 13707,
-    "generated_manifest_sha256": "0f7d3500b309b9555bb3d90123e79b6058055edb6ede7c99f6211da20f32909d",
+    "commit": "2c87fbbba5e695d14c6da7dda8f694586a8e9c7d",
+    "generated_entry_count": 13718,
+    "generated_manifest_sha256": "49f453b4630c1dfe306ab6b1a5f90dd1cbccd7bc4e35ab598d6eb2ed843834f5",
     "repository": "kohakunamori/MLTDTranslationAssets",
-    "source_catalogue_sha256": "7a72eda8e7ed9e0512929ae2c55b05e25a806bb4c19fb6a23ede1b1ce4230840",
+    "source_catalogue_sha256": "219fc570606dc97421bac8ec48bc41fee833323e16d3c60c6d40deb4d697d694",
     "summary": "github-assets-repository"
   },
   "summary_ready": true,
@@ -78148,8 +78214,8 @@
     "pending": 0,
     "reused": 0,
     "suggested": 0,
-    "total": 427653,
-    "translated": 427652,
+    "total": 427991,
+    "translated": 427990,
     "untranslated": 1
   }
 }
