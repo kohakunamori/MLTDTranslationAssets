@@ -1,8 +1,8 @@
 {
-  "asset_version": 1079835,
-  "last_synced_at": "2026-12-09T03:02:58.026029+00:00",
+  "asset_version": 1079850,
+  "last_synced_at": "2026-12-09T06:02:33.929820+00:00",
   "matsurihi_api": "https://api.matsurihi.me/api/mltd/v2/version/assets",
   "asset_root": "https://td-assets.bn765.com/{version}/production/2018/Android",
-  "index_name": "1b150395fcad76bd9106d962c53d67a67e36e60c.data",
-  "remote_updated_at": "2026-12-09T12:00:00+09:00"
+  "index_name": "cc4339c433a42a29b8086e0d55bccd1695e4af3d.data",
+  "remote_updated_at": "2026-12-09T15:00:00+09:00"
 }
