@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "kind": "mltd-official-asset-inventory",
-  "asset_version": "1079850",
-  "observed_at": "2026-12-09T06:07:08+00:00",
+  "asset_version": "1079860",
+  "observed_at": "2026-12-10T15:07:01+00:00",
   "note": "家族签名 = 逻辑包名把数字折叠成 #；只记录出现过的资源类型与数量，不记录 16.8 万个名字。unclassified 家族即「新资源类型」，需要人工判断是否可汉化。",
   "families": {
     "#_#_nf_grst_ltone": 1,
@@ -11822,7 +11822,7 @@
     "igp_image_slice_v#": 1,
     "igp_image_temp_version": 1,
     "igp_image_text": 1,
-    "igp_image_text_v#": 2,
+    "igp_image_text_v#": 3,
     "igp_image_tournament_preparation": 1,
     "igp_item_icon_#": 38,
     "igp_item_icon_s_#": 3,
@@ -11994,7 +11994,7 @@
     "igp_trophy": 1,
     "igp_trophyconfirmationdialogoverlay": 1,
     "igp_tutorial": 1,
-    "igp_tutorial_info_#": 229,
+    "igp_tutorial_info_#": 230,
     "igp_tutorialdialogoverlay": 1,
     "igp_unlockconditiondialogoverlay": 1,
     "igpgame": 1,
