@@ -78132,8 +78132,8 @@
         "CM_jp.gtx": {
           "pending": 0,
           "total": 26891,
-          "translated": 26890,
-          "untranslated": 1
+          "translated": 26891,
+          "untranslated": 0
         }
       },
       "description": "事务所各房间触碰与日常工作台词",
@@ -78146,9 +78146,9 @@
       "reused": 0,
       "suggested": 0,
       "total": 26891,
-      "translated": 26890,
+      "translated": 26891,
       "unit": "句",
-      "untranslated": 1
+      "untranslated": 0
     }
   ],
   "domains": [
@@ -78170,8 +78170,8 @@
       "id": "dialogue",
       "pending": 0,
       "total": 38272,
-      "translated": 38271,
-      "untranslated": 1
+      "translated": 38272,
+      "untranslated": 0
     },
     {
       "id": "story",
@@ -78192,20 +78192,20 @@
   "kind": "assets",
   "release": {
     "asset_version": "1079890",
-    "assets_commit": "80e49537fd46264237a387e4eb0c5274f7bec499",
+    "assets_commit": "da9ce6fe78149e6da5861ad4c0db6a291cd42f6c",
     "release_id": "assets-1079890",
     "server_schema_version": "v1",
-    "source_manifest_sha256": "cf5c72a29a6d18e06dfe8bac2fd08fb3eef67fcabe0b65954161dfa6c361100e",
+    "source_manifest_sha256": "6d345c5fc27fa0144c2cee25de69e6c6c4d9a9e927139cc09c7fc598e85af5f3",
     "status": "published",
     "updated_at": "2026-12-14T00:00:00+09:00"
   },
   "schema": "mltd.portal.resource-manifest/v1",
   "source": {
-    "commit": "80e49537fd46264237a387e4eb0c5274f7bec499",
+    "commit": "da9ce6fe78149e6da5861ad4c0db6a291cd42f6c",
     "generated_entry_count": 13718,
-    "generated_manifest_sha256": "cf5c72a29a6d18e06dfe8bac2fd08fb3eef67fcabe0b65954161dfa6c361100e",
+    "generated_manifest_sha256": "6d345c5fc27fa0144c2cee25de69e6c6c4d9a9e927139cc09c7fc598e85af5f3",
     "repository": "kohakunamori/MLTDTranslationAssets",
-    "source_catalogue_sha256": "b19a9f5283cd07ea497a4ec78a493690fcec69f1b93741083db8366c0159f541",
+    "source_catalogue_sha256": "2def3035d3acf3adc9e0a2a47f8e097448274ee5dc1bd319591b98bbc3483c0a",
     "summary": "github-assets-repository"
   },
   "summary_ready": true,
@@ -78215,7 +78215,7 @@
     "reused": 0,
     "suggested": 0,
     "total": 428002,
-    "translated": 428001,
-    "untranslated": 1
+    "translated": 428002,
+    "untranslated": 0
   }
 }
