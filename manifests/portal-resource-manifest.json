@@ -78210,18 +78210,18 @@
   "kind": "assets",
   "release": {
     "asset_version": "1079925",
-    "assets_commit": "42a86812cfd7a88351db26946d684efef3c00212",
+    "assets_commit": "6f99492b07b516269c71846fcbec5af4d5df7963",
     "release_id": "assets-1079925",
     "server_schema_version": "v1",
-    "source_manifest_sha256": "bee29b7ea3826aa93d265238fe6a50b5a902f38384f5189e96f874539d4c26c7",
+    "source_manifest_sha256": "a1d62d071fc09d10aeffcc8fae12d058968a11ef7ecb1619a49f0308858a837f",
     "status": "published",
     "updated_at": "2026-12-16T00:00:00+09:00"
   },
   "schema": "mltd.portal.resource-manifest/v1",
   "source": {
-    "commit": "42a86812cfd7a88351db26946d684efef3c00212",
+    "commit": "6f99492b07b516269c71846fcbec5af4d5df7963",
     "generated_entry_count": 13721,
-    "generated_manifest_sha256": "bee29b7ea3826aa93d265238fe6a50b5a902f38384f5189e96f874539d4c26c7",
+    "generated_manifest_sha256": "a1d62d071fc09d10aeffcc8fae12d058968a11ef7ecb1619a49f0308858a837f",
     "repository": "kohakunamori/MLTDTranslationAssets",
     "source_catalogue_sha256": "f084cfd1bc8cf1076a929a7e1f4f3a677b9b8e3ba9149ac9f5223aba99728ac9",
     "summary": "github-assets-repository"
