@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
-  "asset_version": "1079900",
-  "official_index_sha256": "37f1d5ce74a444a01ed925dc73aa7d5f9f132127a66573d8f870dd9e5e0abf2f",
+  "asset_version": "1079925",
+  "official_index_sha256": "401c7cbfa3c82b2ff7982c41240f6aaf6bc09a71eda720ad2963211b0c2ee634",
   "source_sync_complete": true,
   "sources": {
     "gtx_text": {
-      "official_bundles": 12095,
+      "official_bundles": 12098,
       "unsynchronized_bundles": []
     },
     "song_lyrics": {
@@ -19,7 +19,8 @@
   },
   "locales": {
     "accepted": 428005,
-    "accepted_with_kana_candidates": 3377
+    "accepted_with_kana_candidates": 3377,
+    "untranslated": 35
   },
   "repair_candidates": [],
   "images": {
@@ -8642,7 +8643,7 @@
         ]
       },
       "achievement": {
-        "official_bundles": 6923,
+        "official_bundles": 6924,
         "reviewed_bundles": 0,
         "generated_bundles": 0,
         "missing_reviewed_bundles": [
@@ -14688,6 +14689,7 @@
           "achievement_6923.unity3d",
           "achievement_6929.unity3d",
           "achievement_693.unity3d",
+          "achievement_6930.unity3d",
           "achievement_6931.unity3d",
           "achievement_6934.unity3d",
           "achievement_6935.unity3d",
@@ -21613,6 +21615,7 @@
           "achievement_6923.unity3d",
           "achievement_6929.unity3d",
           "achievement_693.unity3d",
+          "achievement_6930.unity3d",
           "achievement_6931.unity3d",
           "achievement_6934.unity3d",
           "achievement_6935.unity3d",
@@ -28402,7 +28405,7 @@
         ]
       },
       "gasha": {
-        "official_bundles": 1574,
+        "official_bundles": 1575,
         "reviewed_bundles": 0,
         "generated_bundles": 0,
         "missing_reviewed_bundles": [
@@ -29320,6 +29323,7 @@
           "gasha50993.unity3d",
           "gasha50996.unity3d",
           "gasha50999.unity3d",
+          "gasha51002.unity3d",
           "gasha59003.unity3d",
           "gasha60004.unity3d",
           "gasha60008.unity3d",
@@ -30896,6 +30900,7 @@
           "gasha50993.unity3d",
           "gasha50996.unity3d",
           "gasha50999.unity3d",
+          "gasha51002.unity3d",
           "gasha59003.unity3d",
           "gasha60004.unity3d",
           "gasha60008.unity3d",
@@ -31559,7 +31564,7 @@
         ]
       },
       "item_icons": {
-        "official_bundles": 3507,
+        "official_bundles": 3510,
         "reviewed_bundles": 0,
         "generated_bundles": 0,
         "missing_reviewed_bundles": [
@@ -32305,6 +32310,7 @@
           "item_210018.unity3d",
           "item_210023.unity3d",
           "item_210029.unity3d",
+          "item_210030.unity3d",
           "item_210031.unity3d",
           "item_210034.unity3d",
           "item_210035.unity3d",
@@ -32350,6 +32356,7 @@
           "item_220018.unity3d",
           "item_220023.unity3d",
           "item_220029.unity3d",
+          "item_220030.unity3d",
           "item_220031.unity3d",
           "item_220034.unity3d",
           "item_220035.unity3d",
@@ -32885,6 +32892,7 @@
           "item_50619.unity3d",
           "item_50620.unity3d",
           "item_50621.unity3d",
+          "item_50622.unity3d",
           "item_5101.unity3d",
           "item_5102.unity3d",
           "item_5103.unity3d",
@@ -35814,6 +35822,7 @@
           "item_210018.unity3d",
           "item_210023.unity3d",
           "item_210029.unity3d",
+          "item_210030.unity3d",
           "item_210031.unity3d",
           "item_210034.unity3d",
           "item_210035.unity3d",
@@ -35859,6 +35868,7 @@
           "item_220018.unity3d",
           "item_220023.unity3d",
           "item_220029.unity3d",
+          "item_220030.unity3d",
           "item_220031.unity3d",
           "item_220034.unity3d",
           "item_220035.unity3d",
@@ -36394,6 +36404,7 @@
           "item_50619.unity3d",
           "item_50620.unity3d",
           "item_50621.unity3d",
+          "item_50622.unity3d",
           "item_5101.unity3d",
           "item_5102.unity3d",
           "item_5103.unity3d",
