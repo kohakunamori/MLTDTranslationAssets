@@ -53483,8 +53483,8 @@
       "bundles": {
         "MB_jp.gtx": {
           "pending": 0,
-          "total": 10356,
-          "translated": 10356,
+          "total": 10358,
+          "translated": 10358,
           "untranslated": 0
         }
       },
@@ -53497,8 +53497,8 @@
       "pending": 0,
       "reused": 0,
       "suggested": 0,
-      "total": 10356,
-      "translated": 10356,
+      "total": 10358,
+      "translated": 10358,
       "unit": "句",
       "untranslated": 0
     },
@@ -55157,8 +55157,8 @@
         },
         "MD_jp.gtx": {
           "pending": 0,
-          "total": 119694,
-          "translated": 119694,
+          "total": 119695,
+          "translated": 119695,
           "untranslated": 0
         },
         "guest_001_after_202xxx_jp.gtx": {
@@ -78121,8 +78121,8 @@
       "pending": 0,
       "reused": 0,
       "suggested": 0,
-      "total": 190589,
-      "translated": 190589,
+      "total": 190590,
+      "translated": 190590,
       "unit": "句",
       "untranslated": 0
     },
@@ -78169,8 +78169,8 @@
     {
       "id": "dialogue",
       "pending": 0,
-      "total": 38272,
-      "translated": 38272,
+      "total": 38274,
+      "translated": 38274,
       "untranslated": 0
     },
     {
@@ -78183,29 +78183,29 @@
     {
       "id": "system",
       "pending": 0,
-      "total": 190589,
-      "translated": 190589,
+      "total": 190590,
+      "translated": 190590,
       "untranslated": 0
     }
   ],
-  "generated_at": "2026-12-13T15:02:50.185114+00:00",
+  "generated_at": "2026-12-15T06:02:50.301801+00:00",
   "kind": "assets",
   "release": {
-    "asset_version": "1079890",
-    "assets_commit": "da9ce6fe78149e6da5861ad4c0db6a291cd42f6c",
-    "release_id": "assets-1079890",
+    "asset_version": "1079900",
+    "assets_commit": "5ec5278bf06286f2f857dd4362656b562873f709",
+    "release_id": "assets-1079900",
     "server_schema_version": "v1",
-    "source_manifest_sha256": "6d345c5fc27fa0144c2cee25de69e6c6c4d9a9e927139cc09c7fc598e85af5f3",
+    "source_manifest_sha256": "01657f0261ca2a2c3e1bedff6b3458d4cb0edc16bf28f29e4792bb02b1ac8e1f",
     "status": "published",
-    "updated_at": "2026-12-14T00:00:00+09:00"
+    "updated_at": "2026-12-15T15:00:00+09:00"
   },
   "schema": "mltd.portal.resource-manifest/v1",
   "source": {
-    "commit": "da9ce6fe78149e6da5861ad4c0db6a291cd42f6c",
+    "commit": "5ec5278bf06286f2f857dd4362656b562873f709",
     "generated_entry_count": 13718,
-    "generated_manifest_sha256": "6d345c5fc27fa0144c2cee25de69e6c6c4d9a9e927139cc09c7fc598e85af5f3",
+    "generated_manifest_sha256": "01657f0261ca2a2c3e1bedff6b3458d4cb0edc16bf28f29e4792bb02b1ac8e1f",
     "repository": "kohakunamori/MLTDTranslationAssets",
-    "source_catalogue_sha256": "2def3035d3acf3adc9e0a2a47f8e097448274ee5dc1bd319591b98bbc3483c0a",
+    "source_catalogue_sha256": "eaebef188ff9bfbd1462447f6500b016efb73253df833372c8dd8486397ec19e",
     "summary": "github-assets-repository"
   },
   "summary_ready": true,
@@ -78214,8 +78214,8 @@
     "pending": 0,
     "reused": 0,
     "suggested": 0,
-    "total": 428002,
-    "translated": 428002,
+    "total": 428005,
+    "translated": 428005,
     "untranslated": 0
   }
 }
