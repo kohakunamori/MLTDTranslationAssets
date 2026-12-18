@@ -72,7 +72,6 @@ jobs:
             lyrics
             manifests
             pipelines
-            research-tools
             schema
             scripts
             server
@@ -127,7 +126,6 @@ jobs:
             glossary
             manifests
             pipelines
-            research-tools
             schema
             scripts
             server

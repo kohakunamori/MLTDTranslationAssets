@@ -24,9 +24,6 @@
 `scripts/test_authoritative_term_matching.py` 作为离线回归纳入发布门禁，只验证匹配与遮蔽/恢复契约，
 不构成译文质量验收；来源登记、署名与再发布限制仍以 [版权声明](../COPYRIGHT.md) 与 [鸣谢](../ACKNOWLEDGEMENTS.md) 为准。
 
-`research-tools/` 保留了官方历史译文 benchmark、上下文和审校工具，但没有接入当前生产 CI。
-本轮直接运行其中 `evaluate_translation_benchmark.py --help` 遇到旧导入路径错误；不能把归档能力当作现行发布门禁。
-
 ## 人工参考源与适用范围
 
 | 参考源 | 本次核验 | 用法与限制 |
