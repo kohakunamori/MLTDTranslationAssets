@@ -41,7 +41,7 @@ def test_python_batch_checks_complete_frame_before_replacing_any_target(tmp_path
     transport.url, transport.token = "https://publisher.example.invalid", "fixture-only"
     transport.session = lambda: SimpleNamespace(post=lambda *args, **kwargs:
         nullcontext(SimpleNamespace(status_code=200, raw=io.BytesIO(frame))))
-    monkeypatch.setattr(tool.time, "sleep", lambda _: None)
+    monkeypatch.setattr(tool, "time", SimpleNamespace(sleep=lambda _: None))
     with pytest.raises((ValueError, RuntimeError)):
         transport.download_batch(items)
     assert [target.read_bytes() for _, _, target in items] == [b"previous", b"previous"]
@@ -380,7 +380,7 @@ def test_native_transport_batch_rejects_invalid_framing_before_install(
     server = PublisherServer(respond)
     try:
         transport = make_transport(tmp_path, monkeypatch, server.url)
-        monkeypatch.setattr(tool.time, "sleep", lambda _seconds: None)
+        monkeypatch.setattr(tool, "time", SimpleNamespace(sleep=lambda _seconds: None))
         with pytest.raises(ValueError):
             transport.download_batch(items)
         assert {target: target.read_bytes() for target in previous} == previous
@@ -445,7 +445,8 @@ def test_native_transport_transient_retry_uses_python_sleep_and_one_shot_process
         transport = make_transport(tmp_path, monkeypatch, server.url)
         calls = track_native_calls(monkeypatch)
         sleeps: list[int] = []
-        monkeypatch.setattr(tool.time, "sleep", sleeps.append)
+        # Keep subprocess's POSIX timeout polling on the real stdlib clock.
+        monkeypatch.setattr(tool, "time", SimpleNamespace(sleep=sleeps.append))
         target = tmp_path / "retry.bin"
         assert transport.request(key, path=target) is None
         assert target.read_bytes() == body
