@@ -157,6 +157,102 @@ def test_checkout_uses_actual_source_then_latest_published_metadata():
 
 
 @pytest.mark.workflow_contract
+def test_assets_generated_native_cli_is_fail_closed_and_source_addressed():
+    doc = workflow('assets-generated.yml')
+    assert doc['env']['MLTD_ASSET_BACKEND'] == "${{ vars.MLTD_ASSET_BACKEND || 'go' }}"
+
+    build = doc['jobs']['build']
+    assert build['env']['MLTD_ASSET_CLI'] == (
+        '${{ github.workspace }}/tools/mltd-asset-cli/bin/mltd-asset-cli'
+    )
+    steps = build['steps']
+    by_name = {step.get('name'): step for step in steps}
+    names = [step.get('name') for step in steps]
+
+    selector = by_name['Validate asset CLI backend selector']
+    assert selector['id'] == 'native'
+    assert 'go)' in selector['run']
+    assert 'python)' in selector['run']
+    assert 'exit 1' in selector['run']
+
+    source = by_name['Compute native CLI source identity']
+    assert source['id'] == 'native-source'
+    assert 'tools/mltd-asset-cli/go.mod' in source['run']
+    assert 'scripts/asset_cli_backend.py' in source['run']
+    assert 'tools/mltd-asset-cli/cmd tools/mltd-asset-cli/internal' in source['run']
+    assert "! -name '*_test.go'" in source['run']
+
+    condition = (
+        "steps.gate.outputs.build == 'true' && "
+        "steps.native.outputs.native == 'true'"
+    )
+    assert by_name['Set up Go for native asset CLI']['uses'] == (
+        'actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5'
+    )
+    assert by_name['Set up Go for native asset CLI']['with']['go-version'] == '1.24.x'
+    assert by_name['Set up Go for native asset CLI']['with']['cache'] is False
+
+    restore = by_name['Restore exact native CLI binary']
+    assert restore['uses'] == (
+        'actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9'
+    )
+    assert restore['with']['path'] == 'tools/mltd-asset-cli/bin/mltd-asset-cli'
+    assert "runner.os" in restore['with']['key']
+    assert "runner.arch" in restore['with']['key']
+    assert 'go1.24' in restore['with']['key']
+    assert 'steps.native-source.outputs.source_hash' in restore['with']['key']
+    assert 'restore-keys' not in restore['with']
+    assert restore.get('continue-on-error') is True
+
+    build_cli = by_name['Build native CLI on exact cache miss']
+    assert "steps.native-cli-cache.outputs.cache-hit != 'true'" in build_cli['if']
+    assert 'mkdir -p tools/mltd-asset-cli/bin' in build_cli['run']
+    assert 'CGO_ENABLED=0 go -C tools/mltd-asset-cli build -trimpath' in build_cli['run']
+    assert '-o bin/mltd-asset-cli ./cmd/mltd-asset-cli' in build_cli['run']
+
+    smoke = by_name['Smoke-test native CLI before release work']
+    assert 'test -x "$MLTD_ASSET_CLI"' in smoke['run']
+    assert 'asset_cli_backend.sha256_file' in smoke['run']
+    assert 'native hash smoke mismatch' in smoke['run']
+
+    save = by_name['Save exact native CLI binary']
+    assert save['uses'] == (
+        'actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9'
+    )
+    assert 'steps.native-cli-cache.outputs.cache-hit != \'true\'' in save['if']
+    assert 'steps.native-cli-smoke.outcome == \'success\'' in save['if']
+    assert save['with']['key'] == '${{ steps.native-cli-cache.outputs.cache-primary-key }}'
+    assert save.get('continue-on-error') is True
+
+    for name in (
+        'Compute native CLI source identity',
+        'Set up Go for native asset CLI',
+        'Restore exact native CLI binary',
+        'Build native CLI on exact cache miss',
+        'Smoke-test native CLI before release work',
+    ):
+        assert by_name[name]['if'].startswith(condition)
+    assert condition in save['if']
+
+    ordered = (
+        'Validate asset CLI backend selector',
+        'Decide whether the release is already current',
+        'Materialize build inputs after the gate',
+        'Compute native CLI source identity',
+        'Set up Go for native asset CLI',
+        'Restore exact native CLI binary',
+        'Build native CLI on exact cache miss',
+        'Smoke-test native CLI before release work',
+        'Save exact native CLI binary',
+        'Install asset pipeline dependencies',
+        'Restore retained releases and parsed inputs from R2',
+        'Build generated Unity3D release',
+        'Upload and verify immutable R2 objects before publishing metadata',
+    )
+    assert [names.index(name) for name in ordered] == sorted(names.index(name) for name in ordered)
+
+
+@pytest.mark.workflow_contract
 def test_r2_objects_precede_git_metadata_and_deploy_is_a_dag_dependency():
     steps = workflow('assets-generated.yml')['jobs']['build']['steps']
     names = [s.get('name', '') for s in steps]

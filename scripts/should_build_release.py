@@ -10,7 +10,8 @@ script first and skips the pipeline when the answer is "already current".
 The fingerprint is deliberately narrower than "the whole repository":
 
 * ``RELEASE_INPUT_TREES`` and ``RELEASE_INPUT_FILES`` below are the inputs that
-  actually change release bytes;
+  actually change release bytes, including the native CLI's production code,
+  module identity, and Python adapter;
 * the workflow procedure itself is **not** part of the fingerprint.  Editing how
   the build is invoked does not change the content it produces, and treating it
   as an input would force a full rebuild for every CI tweak.  Use the workflow's
@@ -42,6 +43,8 @@ RELEASE_INPUT_TREES = (
     "images",
     "lyrics",
     "image-overlay",
+    "tools/mltd-asset-cli/cmd",
+    "tools/mltd-asset-cli/internal",
 )
 
 # Scripts invoked by the build workflow that can change release bytes.
@@ -61,6 +64,8 @@ RELEASE_INPUT_FILES = (
     "scripts/localization_features.py",
     "scripts/image_resources.py",
     "scripts/image_thumbnails.py",
+    "scripts/asset_cli_backend.py",
+    "tools/mltd-asset-cli/go.mod",
     "configs/image-resources.json",
     "configs/localization-pipeline.json",
 )
@@ -72,6 +77,18 @@ DERIVED_OUTPUTS = (
     "manifests/portal-resource-manifest.json",
     "manifests/localization-coverage.json",
 )
+
+NATIVE_PRODUCTION_TREES = (
+    "tools/mltd-asset-cli/cmd/",
+    "tools/mltd-asset-cli/internal/",
+)
+
+
+def ignored_release_input(name: str) -> bool:
+    """Return whether a tracked path is derived output or a native test."""
+    return name in DERIVED_OUTPUTS or (
+        name.endswith("_test.go") and name.startswith(NATIVE_PRODUCTION_TREES)
+    )
 
 
 def git(*args: str) -> subprocess.CompletedProcess[str]:
@@ -97,7 +114,7 @@ def digests(commit: str, paths: tuple[str, ...]) -> dict[str, str | None]:
         if not entry:
             continue
         meta, _, name = entry.partition("\t")
-        if name in DERIVED_OUTPUTS:
+        if ignored_release_input(name):
             continue
         for path in paths:
             if name == path or name.startswith(path + "/"):
@@ -120,7 +137,7 @@ def changed_paths(paths: tuple[str, ...]) -> list[str]:
         if not line.strip():
             continue
         name = line[3:].strip().strip('"')
-        if name in DERIVED_OUTPUTS:
+        if ignored_release_input(name):
             continue
         names.append(name)
     return names

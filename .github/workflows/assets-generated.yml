@@ -25,6 +25,7 @@ permissions:
 
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: 'true'
+  MLTD_ASSET_BACKEND: ${{ vars.MLTD_ASSET_BACKEND || 'go' }}
 
 concurrency:
   group: assets-generated-main
@@ -36,6 +37,8 @@ jobs:
       group: r2-mutation
       queue: max
       cancel-in-progress: false
+    env:
+      MLTD_ASSET_CLI: ${{ github.workspace }}/tools/mltd-asset-cli/bin/mltd-asset-cli
     outputs:
       pushed: ${{ steps.publish.outputs.pushed }}
       rebuild: ${{ steps.publish.outputs.rebuild }}
@@ -66,6 +69,25 @@ jobs:
         with:
           python-version: '3.11'
 
+      - name: Validate asset CLI backend selector
+        id: native
+        run: |
+          set -euo pipefail
+          case "$MLTD_ASSET_BACKEND" in
+            go)
+              echo 'native=true' >> "$GITHUB_OUTPUT"
+              echo 'backend=go' >> "$GITHUB_OUTPUT"
+              ;;
+            python)
+              echo 'native=false' >> "$GITHUB_OUTPUT"
+              echo 'backend=python' >> "$GITHUB_OUTPUT"
+              ;;
+            *)
+              echo "FAIL: MLTD_ASSET_BACKEND must be 'go' or 'python', got '$MLTD_ASSET_BACKEND'" >&2
+              exit 1
+              ;;
+          esac
+
       - name: Promote reviewed locale changes
         env:
           BEFORE_SHA: ${{ github.event.before || inputs.review_before || '' }}
@@ -81,12 +103,13 @@ jobs:
 
       - name: Decide whether the release is already current
         # The release is content-addressed and a pure function of `locales/`,
-        # `manifests/`, `pipelines/`, `schema/`, `images/`, `lyrics/` and the
-        # scripts that write the bundles.  Rebuilding identical inputs produces
-        # identical objects, so a push that only touches CI plumbing, tests or
-        # docs must not spend six to ten runner minutes.  The gate is fail-open:
-        # anything it cannot prove (no release, unreadable commit, dirty tree
-        # from the promotion step, a git error) answers build=true.
+        # `manifests/`, `pipelines/`, `schema/`, `images/`, `lyrics/`, the
+        # scripts that write the bundles, and the native CLI production code.
+        # Rebuilding identical inputs produces identical objects, so a push
+        # that only touches CI plumbing, tests or docs must not spend six to ten
+        # runner minutes.  The gate is fail-open: anything it cannot prove (no
+        # release, unreadable commit, dirty tree from the promotion step, a git
+        # error) answers build=true.
         # Dispatch with force=true after changing the build procedure itself.
         id: gate
         env:
@@ -114,6 +137,80 @@ jobs:
           else
             git sparse-checkout set --no-cone '/*' '!/images/' '!/image-overlay/'
           fi
+
+      - name: Compute native CLI source identity
+        id: native-source
+        if: steps.gate.outputs.build == 'true' && steps.native.outputs.native == 'true'
+        run: |
+          set -euo pipefail
+          {
+            sha256sum tools/mltd-asset-cli/go.mod scripts/asset_cli_backend.py
+            find tools/mltd-asset-cli/cmd tools/mltd-asset-cli/internal \
+              -type f -name '*.go' ! -name '*_test.go' -print0 |
+              LC_ALL=C sort -z |
+              xargs -0 sha256sum
+          } | sha256sum | awk '{print "source_hash="$1}' >> "$GITHUB_OUTPUT"
+
+      - name: Set up Go for native asset CLI
+        if: steps.gate.outputs.build == 'true' && steps.native.outputs.native == 'true'
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
+        with:
+          go-version: '1.24.x'
+          cache: false
+
+      - name: Restore exact native CLI binary
+        id: native-cli-cache
+        if: steps.gate.outputs.build == 'true' && steps.native.outputs.native == 'true'
+        continue-on-error: true
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: tools/mltd-asset-cli/bin/mltd-asset-cli
+          key: mltd-asset-cli-v1-${{ runner.os }}-${{ runner.arch }}-go1.24-${{ steps.native-source.outputs.source_hash }}
+
+      - name: Build native CLI on exact cache miss
+        if: steps.gate.outputs.build == 'true' && steps.native.outputs.native == 'true' && steps.native-cli-cache.outputs.cache-hit != 'true'
+        run: |
+          set -euo pipefail
+          mkdir -p tools/mltd-asset-cli/bin
+          CGO_ENABLED=0 go -C tools/mltd-asset-cli build -trimpath \
+            -o bin/mltd-asset-cli ./cmd/mltd-asset-cli
+
+      - name: Smoke-test native CLI before release work
+        id: native-cli-smoke
+        if: steps.gate.outputs.build == 'true' && steps.native.outputs.native == 'true'
+        run: |
+          set -euo pipefail
+          test -x "$MLTD_ASSET_CLI" || {
+            echo "FAIL: selected Go backend has no executable at $MLTD_ASSET_CLI" >&2
+            exit 1
+          }
+          smoke_dir="$(mktemp -d)"
+          trap 'rm -rf "$smoke_dir"' EXIT
+          smoke_file="$smoke_dir/payload"
+          printf '%s' 'w15-asset-cli-smoke' > "$smoke_file"
+          expected="$(sha256sum "$smoke_file" | awk '{print $1}')"
+          python - "$smoke_file" "$expected" <<'PY'
+          from pathlib import Path
+          import os
+          import sys
+          from scripts import asset_cli_backend
+
+          if os.environ.get("MLTD_ASSET_BACKEND") != "go":
+              raise SystemExit("FAIL: native smoke did not select the go backend")
+          actual = asset_cli_backend.sha256_file(Path(sys.argv[1]))
+          if actual != sys.argv[2]:
+              raise SystemExit(f"FAIL: native hash smoke mismatch: {actual} != {sys.argv[2]}")
+          asset_cli_backend.close()
+          print("native CLI serve/hash smoke passed")
+          PY
+
+      - name: Save exact native CLI binary
+        if: success() && steps.gate.outputs.build == 'true' && steps.native.outputs.native == 'true' && steps.native-cli-cache.outputs.cache-hit != 'true' && steps.native-cli-smoke.outcome == 'success'
+        continue-on-error: true
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: tools/mltd-asset-cli/bin/mltd-asset-cli
+          key: ${{ steps.native-cli-cache.outputs.cache-primary-key }}
 
       - name: Install asset pipeline dependencies
         if: steps.gate.outputs.build == 'true'

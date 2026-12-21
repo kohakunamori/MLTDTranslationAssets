@@ -80,6 +80,8 @@ class TrackingContractTest(unittest.TestCase):
             "pipelines/image/README.md",
             "asset-server/cloudflare/test_check_gateway_cache.py",
             "asset-server/r2-publisher/test_publisher.mjs",
+            "tools/mltd-asset-cli/cmd/mltd-asset-cli/main_test.go",
+            "tools/mltd-asset-cli/internal/digest/digest_test.go",
             ".github/workflows/validate-localization.yml",
             ".github/workflows/image-model-smoke.yml",
         ):
@@ -94,12 +96,33 @@ class TrackingContractTest(unittest.TestCase):
             "pipelines/core/hashing.py",
             "asset-server/cloudflare/src/index.js",
             "asset-server/r2-publisher/src/index.js",
+            "tools/mltd-asset-cli/cmd/mltd-asset-cli/main.go",
+            "tools/mltd-asset-cli/internal/digest/digest.go",
+            "tools/mltd-asset-cli/go.mod",
             ".github/workflows/auto-track-jp-assets.yml",
             ".github/workflows/assets-generated.yml",
             ".github/workflows/cloudflare-gateway.yml",
         ):
             with self.subTest(production=production):
                 self.assertTrue(_push_triggers(production, patterns), f"missed trigger for {production}")
+
+    def test_native_selector_and_planning_checkouts_are_explicit(self):
+        doc = yaml.safe_load(WORKFLOW.read_text(encoding="utf-8"))
+        self.assertEqual(
+            doc["env"]["MLTD_ASSET_BACKEND"],
+            "${{ vars.MLTD_ASSET_BACKEND || 'go' }}",
+        )
+        for job_name in ("plan", "resolve-target", "freeze"):
+            checkout = next(
+                step for step in doc["jobs"][job_name]["steps"]
+                if step.get("uses", "").startswith("actions/checkout")
+            )
+            patterns = {
+                line.strip()
+                for line in checkout["with"]["sparse-checkout"].splitlines()
+                if line.strip()
+            }
+            self.assertEqual(patterns, {"scripts", "manifests", "configs"})
 
     def test_tracking_stays_read_only_and_freeze_is_a_separate_writer(self):
         doc = yaml.safe_load(WORKFLOW.read_text(encoding="utf-8"))

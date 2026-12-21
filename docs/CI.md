@@ -67,6 +67,20 @@ flowchart TD
 网关只在真正推送了发布元数据，或分发代码/发布清单变化、显式 `gateway/full` 时部署。
 没有变化不会仅因测试或文档修改重复上传对象。
 
+## Native asset CLI 发布接线
+
+生产构建默认使用 Go 版 `mltd-asset-cli`。仓库变量 `MLTD_ASSET_BACKEND` 未设置或为
+`go` 时选择 Go；设为 `python` 时保留原 Python 路径作为一键回滚。两个生产 workflow
+都直接声明该选择器（reusable workflow 不继承调用方的 job `env`），其他值在发布工作
+开始前直接失败。
+
+Go 模式使用固定版本的 `setup-go` 和独立的精确二进制缓存。缓存键来自 native
+生产 Go 源码、`go.mod` 和 Python adapter，明确排除 `*_test.go`；缓存不使用
+`restore-keys`，未精确命中时始终从当前 checkout 的源码重新构建。构建后、任何
+R2 恢复/生成/上传之前，workflow 会先检查可执行文件并通过真实的
+`serve`/`hash-files` 协议冒烟。`python` 模式跳过 Go、缓存、构建和冒烟，因此
+即使 Go 工具链不可用也能执行回滚。
+
 ## 提交与版本的一致性
 
 - plan 读取最新 main 后记录实际 `git rev-parse HEAD`。检查与冻结都 checkout 这个固定提交，冻结前再次核对。

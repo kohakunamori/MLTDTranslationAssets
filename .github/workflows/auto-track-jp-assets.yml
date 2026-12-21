@@ -26,6 +26,8 @@ run-name: Assets [${{ github.event_name == 'push' && 'release' || inputs.stage |
       - '!asset-server/cloudflare/test_*'
       - 'asset-server/r2-publisher/**'
       - '!asset-server/r2-publisher/test_*'
+      - 'tools/mltd-asset-cli/**'
+      - '!tools/mltd-asset-cli/**/*_test.go'
       - '.github/workflows/**'
       - '!.github/workflows/validate-localization.yml'
       - '!.github/workflows/image-model-smoke.yml'
@@ -77,6 +79,7 @@ permissions:
 
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: 'true'
+  MLTD_ASSET_BACKEND: ${{ vars.MLTD_ASSET_BACKEND || 'go' }}
 
 concurrency:
   # Reusable stage writers have their own independent locks.

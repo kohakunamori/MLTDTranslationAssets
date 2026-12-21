@@ -37,6 +37,12 @@ class ReleaseGateTests(unittest.TestCase):
             ("scripts/assets_generated_index.py", "# store\n"),
             ("scripts/promote_merged_locales.py", "# promote\n"),
             ("scripts/build_portal_resource_manifest.py", "# portal\n"),
+            ("scripts/asset_cli_backend.py", "# adapter\n"),
+            ("tools/mltd-asset-cli/go.mod", "module test.local/assetcli\n\ngo 1.24\n"),
+            ("tools/mltd-asset-cli/cmd/mltd-asset-cli/main.go", "package main\n"),
+            ("tools/mltd-asset-cli/cmd/mltd-asset-cli/main_test.go", "package main\n"),
+            ("tools/mltd-asset-cli/internal/digest/digest.go", "package digest\n"),
+            ("tools/mltd-asset-cli/internal/digest/digest_test.go", "package digest\n"),
         ):
             target = self.root / path
             target.parent.mkdir(parents=True, exist_ok=True)
@@ -158,6 +164,56 @@ class ReleaseGateTests(unittest.TestCase):
         decision = self.decide()
         self.assertTrue(decision["build"])
         self.assertIn("scripts/build_generated_release.py", decision["differences"])
+
+    def test_native_production_inputs_rebuild(self):
+        changes = {
+            "tools/mltd-asset-cli/cmd/mltd-asset-cli/main.go": "package main\n// changed\n",
+            "tools/mltd-asset-cli/internal/digest/digest.go": "package digest\n// changed\n",
+            "tools/mltd-asset-cli/go.mod": "module test.local/assetcli\n\ngo 1.24\n// changed\n",
+            "scripts/asset_cli_backend.py": "# adapter v2\n",
+        }
+        for path, body in changes.items():
+            (self.root / path).write_text(body, encoding="utf-8")
+        self._git("add", "-A")
+        self._git("commit", "-q", "-m", "native production inputs")
+
+        decision = self.decide()
+
+        self.assertTrue(decision["build"])
+        self.assertEqual(
+            set(decision["differences"]),
+            {
+                "tools/mltd-asset-cli/cmd",
+                "tools/mltd-asset-cli/internal",
+                "tools/mltd-asset-cli/go.mod",
+                "scripts/asset_cli_backend.py",
+            },
+        )
+
+    def test_native_test_only_changes_are_reused(self):
+        (self.root / "tools/mltd-asset-cli/cmd/mltd-asset-cli/main_test.go").write_text(
+            "package main\n// test-only change\n", encoding="utf-8"
+        )
+        (self.root / "tools/mltd-asset-cli/internal/digest/digest_test.go").write_text(
+            "package digest\n// test-only change\n", encoding="utf-8"
+        )
+        self._git("add", "-A")
+        self._git("commit", "-q", "-m", "native tests")
+
+        decision = self.decide()
+
+        self.assertFalse(decision["build"], decision)
+        self.assertEqual(decision["differences"], [])
+
+    def test_a_dirty_native_test_only_change_is_reused(self):
+        (self.root / "tools/mltd-asset-cli/cmd/mltd-asset-cli/main_test.go").write_text(
+            "package main\n// dirty test-only change\n", encoding="utf-8"
+        )
+
+        decision = self.decide()
+
+        self.assertFalse(decision["build"], decision)
+        self.assertEqual(decision["dirty_paths"], [])
 
     def test_missing_release_rebuilds(self):
         (self.root / "generated/100/manifest.json").unlink()

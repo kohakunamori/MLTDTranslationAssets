@@ -134,7 +134,7 @@ jobs:
         if: steps.guard.outputs.configured == 'true'
         run: python scripts/verify_packed_gateway.py --base https://mltd-asset-cf.nyaneko.cn
 
-      - name: Enforce two-release R2 retention after successful live acceptance
+      - name: Plan two-release R2 retention after successful live acceptance
         if: steps.guard.outputs.configured == 'true'
         env:
           R2_PUBLISH_TOKEN: ${{ secrets.R2_PUBLISH_TOKEN }}
@@ -146,4 +146,6 @@ jobs:
             echo 'Main advanced during deployment; leave GC for the next accepted deployment.'
             exit 0
           fi
-          python scripts/r2_release_storage.py prune --apply
+          # Sample acceptance does not prove every gateway object byte-for-byte.
+          # Keep retention non-destructive until that complete proof is available.
+          python scripts/r2_release_storage.py prune
