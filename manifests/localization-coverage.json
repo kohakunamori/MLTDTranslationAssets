@@ -1,15 +1,15 @@
 {
   "schema_version": 1,
-  "asset_version": "1079890",
-  "official_index_sha256": "04586fd5beda2c97468702aa8ce0679ece85940393742825ff16fdd7c5ceae22",
+  "asset_version": "1080150",
+  "official_index_sha256": "7fe15cdbfd1759f75e917072f95725d4c59c76cdfc784c5d24bd58d0ba4a9574",
   "source_sync_complete": true,
   "sources": {
     "gtx_text": {
-      "official_bundles": 12095,
+      "official_bundles": 12119,
       "unsynchronized_bundles": []
     },
     "song_lyrics": {
-      "official_bundles": 499,
+      "official_bundles": 500,
       "unsynchronized_bundles": []
     },
     "event_units": {
@@ -18,15 +18,15 @@
     }
   },
   "locales": {
-    "accepted": 428002,
-    "accepted_with_kana_candidates": 3377
+    "accepted": 429122,
+    "accepted_with_kana_candidates": 3384
   },
   "repair_candidates": [],
   "images": {
     "mode": "coverage_detection_only",
     "generation_enabled": false,
     "measurement": "bundle inventory including thumbnails; Japanese presence requires visual/OCR review",
-    "generated_source_commit": "80e49537fd46264237a387e4eb0c5274f7bec499",
+    "generated_source_commit": "bd429081845b32a7ed6004c068903dfca19e0074",
     "families": {
       "comic": {
         "official_bundles": 980,
@@ -4139,7 +4139,7 @@
         ]
       },
       "stamp": {
-        "official_bundles": 213,
+        "official_bundles": 215,
         "reviewed_bundles": 0,
         "generated_bundles": 0,
         "missing_reviewed_bundles": [
@@ -4164,6 +4164,7 @@
           "mobile_talk_stamp_003mik_01.unity3d",
           "mobile_talk_stamp_003mik_02.unity3d",
           "mobile_talk_stamp_003mik_03.unity3d",
+          "mobile_talk_stamp_003mik_04.unity3d",
           "mobile_talk_stamp_004yuk_01.unity3d",
           "mobile_talk_stamp_004yuk_02.unity3d",
           "mobile_talk_stamp_004yuk_03.unity3d",
@@ -4267,6 +4268,7 @@
           "mobile_talk_stamp_030iku_01.unity3d",
           "mobile_talk_stamp_030iku_02.unity3d",
           "mobile_talk_stamp_030iku_03.unity3d",
+          "mobile_talk_stamp_030iku_04.unity3d",
           "mobile_talk_stamp_031tom_01.unity3d",
           "mobile_talk_stamp_031tom_02.unity3d",
           "mobile_talk_stamp_031tom_03.unity3d",
@@ -4379,6 +4381,7 @@
           "mobile_talk_stamp_003mik_01.unity3d",
           "mobile_talk_stamp_003mik_02.unity3d",
           "mobile_talk_stamp_003mik_03.unity3d",
+          "mobile_talk_stamp_003mik_04.unity3d",
           "mobile_talk_stamp_004yuk_01.unity3d",
           "mobile_talk_stamp_004yuk_02.unity3d",
           "mobile_talk_stamp_004yuk_03.unity3d",
@@ -4482,6 +4485,7 @@
           "mobile_talk_stamp_030iku_01.unity3d",
           "mobile_talk_stamp_030iku_02.unity3d",
           "mobile_talk_stamp_030iku_03.unity3d",
+          "mobile_talk_stamp_030iku_04.unity3d",
           "mobile_talk_stamp_031tom_01.unity3d",
           "mobile_talk_stamp_031tom_02.unity3d",
           "mobile_talk_stamp_031tom_03.unity3d",
@@ -4574,7 +4578,7 @@
         ]
       },
       "event_banners": {
-        "official_bundles": 651,
+        "official_bundles": 653,
         "reviewed_bundles": 114,
         "generated_bundles": 154,
         "missing_reviewed_bundles": [
@@ -5114,6 +5118,8 @@
           "event_0458_2_info.unity3d",
           "event_0458_info.unity3d",
           "event_0459_info.unity3d",
+          "event_0460_2_info.unity3d",
+          "event_0460_info.unity3d",
           "event_info0001.unity3d"
         ],
         "missing_generated_bundles": [
@@ -5613,7 +5619,9 @@
           "event_0457_info.unity3d",
           "event_0458_2_info.unity3d",
           "event_0458_info.unity3d",
-          "event_0459_info.unity3d"
+          "event_0459_info.unity3d",
+          "event_0460_2_info.unity3d",
+          "event_0460_info.unity3d"
         ]
       },
       "tutorial": {
@@ -6393,7 +6401,7 @@
         ]
       },
       "costume_sale": {
-        "official_bundles": 408,
+        "official_bundles": 412,
         "reviewed_bundles": 40,
         "generated_bundles": 40,
         "missing_reviewed_bundles": [
@@ -6655,6 +6663,10 @@
           "costumesalesinfo0304.unity3d",
           "costumesalesinfo0305.unity3d",
           "costumesalesinfo0306.unity3d",
+          "costumesalesinfo0307.unity3d",
+          "costumesalesinfo0308.unity3d",
+          "costumesalesinfo0309.unity3d",
+          "costumesalesinfo0310.unity3d",
           "pinkyringstonesalesinfo200101.unity3d",
           "pinkyringstonesalesinfo200102.unity3d",
           "pinkyringstonesalesinfo200201.unity3d",
@@ -7025,6 +7037,10 @@
           "costumesalesinfo0304.unity3d",
           "costumesalesinfo0305.unity3d",
           "costumesalesinfo0306.unity3d",
+          "costumesalesinfo0307.unity3d",
+          "costumesalesinfo0308.unity3d",
+          "costumesalesinfo0309.unity3d",
+          "costumesalesinfo0310.unity3d",
           "pinkyringstonesalesinfo200101.unity3d",
           "pinkyringstonesalesinfo200102.unity3d",
           "pinkyringstonesalesinfo200201.unity3d",
@@ -7138,7 +7154,7 @@
         ]
       },
       "titles_logos": {
-        "official_bundles": 632,
+        "official_bundles": 633,
         "reviewed_bundles": 0,
         "generated_bundles": 0,
         "missing_reviewed_bundles": [
@@ -7461,6 +7477,7 @@
           "event_0456_title.unity3d",
           "event_0457_title.unity3d",
           "event_0458_title.unity3d",
+          "event_0460_title.unity3d",
           "titlebg_00001.unity3d",
           "titlebg_00002.unity3d",
           "titlebg_00003.unity3d",
@@ -8095,6 +8112,7 @@
           "event_0456_title.unity3d",
           "event_0457_title.unity3d",
           "event_0458_title.unity3d",
+          "event_0460_title.unity3d",
           "titlebg_00001.unity3d",
           "titlebg_00002.unity3d",
           "titlebg_00003.unity3d",
@@ -8411,7 +8429,7 @@
         ]
       },
       "achievement": {
-        "official_bundles": 6923,
+        "official_bundles": 6939,
         "reviewed_bundles": 0,
         "generated_bundles": 0,
         "missing_reviewed_bundles": [
@@ -14457,6 +14475,7 @@
           "achievement_6923.unity3d",
           "achievement_6929.unity3d",
           "achievement_693.unity3d",
+          "achievement_6930.unity3d",
           "achievement_6931.unity3d",
           "achievement_6934.unity3d",
           "achievement_6935.unity3d",
@@ -15035,8 +15054,23 @@
           "achievement_7553.unity3d",
           "achievement_7554.unity3d",
           "achievement_7555.unity3d",
+          "achievement_7556.unity3d",
+          "achievement_7557.unity3d",
+          "achievement_7558.unity3d",
+          "achievement_7559.unity3d",
           "achievement_756.unity3d",
+          "achievement_7560.unity3d",
+          "achievement_7561.unity3d",
+          "achievement_7562.unity3d",
+          "achievement_7563.unity3d",
+          "achievement_7564.unity3d",
+          "achievement_7565.unity3d",
+          "achievement_7566.unity3d",
+          "achievement_7567.unity3d",
+          "achievement_7568.unity3d",
+          "achievement_7569.unity3d",
           "achievement_757.unity3d",
+          "achievement_7570.unity3d",
           "achievement_758.unity3d",
           "achievement_7587.unity3d",
           "achievement_759.unity3d",
@@ -21382,6 +21416,7 @@
           "achievement_6923.unity3d",
           "achievement_6929.unity3d",
           "achievement_693.unity3d",
+          "achievement_6930.unity3d",
           "achievement_6931.unity3d",
           "achievement_6934.unity3d",
           "achievement_6935.unity3d",
@@ -21960,8 +21995,23 @@
           "achievement_7553.unity3d",
           "achievement_7554.unity3d",
           "achievement_7555.unity3d",
+          "achievement_7556.unity3d",
+          "achievement_7557.unity3d",
+          "achievement_7558.unity3d",
+          "achievement_7559.unity3d",
           "achievement_756.unity3d",
+          "achievement_7560.unity3d",
+          "achievement_7561.unity3d",
+          "achievement_7562.unity3d",
+          "achievement_7563.unity3d",
+          "achievement_7564.unity3d",
+          "achievement_7565.unity3d",
+          "achievement_7566.unity3d",
+          "achievement_7567.unity3d",
+          "achievement_7568.unity3d",
+          "achievement_7569.unity3d",
           "achievement_757.unity3d",
+          "achievement_7570.unity3d",
           "achievement_758.unity3d",
           "achievement_7587.unity3d",
           "achievement_759.unity3d",
@@ -22266,7 +22316,7 @@
         ]
       },
       "event_ui": {
-        "official_bundles": 2436,
+        "official_bundles": 2445,
         "reviewed_bundles": 0,
         "generated_bundles": 3,
         "missing_reviewed_bundles": [
@@ -24705,7 +24755,16 @@
           "event_0458_2_04.unity3d",
           "event_0458_2_05.unity3d",
           "event_0458_2_06.unity3d",
-          "event_0459.unity3d"
+          "event_0459.unity3d",
+          "event_0460.unity3d",
+          "event_0460_00.unity3d",
+          "event_0460_01.unity3d",
+          "event_0460_02.unity3d",
+          "event_0460_03.unity3d",
+          "event_0460_04.unity3d",
+          "event_0460_05.unity3d",
+          "event_0460_06.unity3d",
+          "event_0460_07.unity3d"
         ],
         "missing_generated_bundles": [
           "event_0001.unity3d",
@@ -27140,11 +27199,20 @@
           "event_0458_2_04.unity3d",
           "event_0458_2_05.unity3d",
           "event_0458_2_06.unity3d",
-          "event_0459.unity3d"
+          "event_0459.unity3d",
+          "event_0460.unity3d",
+          "event_0460_00.unity3d",
+          "event_0460_01.unity3d",
+          "event_0460_02.unity3d",
+          "event_0460_03.unity3d",
+          "event_0460_04.unity3d",
+          "event_0460_05.unity3d",
+          "event_0460_06.unity3d",
+          "event_0460_07.unity3d"
         ]
       },
       "login_bonus": {
-        "official_bundles": 282,
+        "official_bundles": 283,
         "reviewed_bundles": 0,
         "generated_bundles": 0,
         "missing_reviewed_bundles": [
@@ -27429,7 +27497,8 @@
           "loginbonus_panel_281_1.unity3d",
           "loginbonus_panel_282_1.unity3d",
           "loginbonus_panel_283_1.unity3d",
-          "loginbonus_panel_284_1.unity3d"
+          "loginbonus_panel_284_1.unity3d",
+          "loginbonus_panel_286_1.unity3d"
         ],
         "missing_generated_bundles": [
           "loginbonus_panel_001_1.unity3d",
@@ -27713,7 +27782,8 @@
           "loginbonus_panel_281_1.unity3d",
           "loginbonus_panel_282_1.unity3d",
           "loginbonus_panel_283_1.unity3d",
-          "loginbonus_panel_284_1.unity3d"
+          "loginbonus_panel_284_1.unity3d",
+          "loginbonus_panel_286_1.unity3d"
         ]
       },
       "mycard_event_logo": {
@@ -28168,7 +28238,7 @@
         ]
       },
       "gasha": {
-        "official_bundles": 1574,
+        "official_bundles": 1582,
         "reviewed_bundles": 0,
         "generated_bundles": 0,
         "missing_reviewed_bundles": [
@@ -28732,6 +28802,7 @@
           "gasha01106.unity3d",
           "gasha01108.unity3d",
           "gasha01111.unity3d",
+          "gasha01113.unity3d",
           "gasha10001.unity3d",
           "gasha10002.unity3d",
           "gasha10003.unity3d",
@@ -29086,6 +29157,7 @@
           "gasha50993.unity3d",
           "gasha50996.unity3d",
           "gasha50999.unity3d",
+          "gasha51002.unity3d",
           "gasha59003.unity3d",
           "gasha60004.unity3d",
           "gasha60008.unity3d",
@@ -29355,7 +29427,13 @@
           "gasha70533.unity3d",
           "gasha70536.unity3d",
           "gasha70539.unity3d",
+          "gasha70542.unity3d",
           "gasha70543.unity3d",
+          "gasha70547.unity3d",
+          "gasha70550.unity3d",
+          "gasha70553.unity3d",
+          "gasha70556.unity3d",
+          "gasha70559.unity3d",
           "gasha80002.unity3d",
           "gasha80004.unity3d",
           "gasha80006.unity3d",
@@ -30308,6 +30386,7 @@
           "gasha01106.unity3d",
           "gasha01108.unity3d",
           "gasha01111.unity3d",
+          "gasha01113.unity3d",
           "gasha10001.unity3d",
           "gasha10002.unity3d",
           "gasha10003.unity3d",
@@ -30662,6 +30741,7 @@
           "gasha50993.unity3d",
           "gasha50996.unity3d",
           "gasha50999.unity3d",
+          "gasha51002.unity3d",
           "gasha59003.unity3d",
           "gasha60004.unity3d",
           "gasha60008.unity3d",
@@ -30931,7 +31011,13 @@
           "gasha70533.unity3d",
           "gasha70536.unity3d",
           "gasha70539.unity3d",
+          "gasha70542.unity3d",
           "gasha70543.unity3d",
+          "gasha70547.unity3d",
+          "gasha70550.unity3d",
+          "gasha70553.unity3d",
+          "gasha70556.unity3d",
+          "gasha70559.unity3d",
           "gasha80002.unity3d",
           "gasha80004.unity3d",
           "gasha80006.unity3d",
@@ -31325,7 +31411,7 @@
         ]
       },
       "item_icons": {
-        "official_bundles": 3507,
+        "official_bundles": 3530,
         "reviewed_bundles": 0,
         "generated_bundles": 0,
         "missing_reviewed_bundles": [
@@ -32061,6 +32147,7 @@
           "item_2087.unity3d",
           "item_2088.unity3d",
           "item_2089.unity3d",
+          "item_2090.unity3d",
           "item_210003.unity3d",
           "item_210006.unity3d",
           "item_210010.unity3d",
@@ -32071,6 +32158,7 @@
           "item_210018.unity3d",
           "item_210023.unity3d",
           "item_210029.unity3d",
+          "item_210030.unity3d",
           "item_210031.unity3d",
           "item_210034.unity3d",
           "item_210035.unity3d",
@@ -32088,6 +32176,8 @@
           "item_211019.unity3d",
           "item_211024.unity3d",
           "item_211030.unity3d",
+          "item_211033.unity3d",
+          "item_211034.unity3d",
           "item_211039.unity3d",
           "item_211046.unity3d",
           "item_211048.unity3d",
@@ -32100,6 +32190,8 @@
           "item_211119.unity3d",
           "item_211124.unity3d",
           "item_211130.unity3d",
+          "item_211133.unity3d",
+          "item_211134.unity3d",
           "item_211139.unity3d",
           "item_211146.unity3d",
           "item_211148.unity3d",
@@ -32116,6 +32208,7 @@
           "item_220018.unity3d",
           "item_220023.unity3d",
           "item_220029.unity3d",
+          "item_220030.unity3d",
           "item_220031.unity3d",
           "item_220034.unity3d",
           "item_220035.unity3d",
@@ -32133,6 +32226,8 @@
           "item_221019.unity3d",
           "item_221024.unity3d",
           "item_221030.unity3d",
+          "item_221033.unity3d",
+          "item_221034.unity3d",
           "item_221039.unity3d",
           "item_221046.unity3d",
           "item_221048.unity3d",
@@ -32145,6 +32240,8 @@
           "item_221119.unity3d",
           "item_221124.unity3d",
           "item_221130.unity3d",
+          "item_221133.unity3d",
+          "item_221134.unity3d",
           "item_221139.unity3d",
           "item_221146.unity3d",
           "item_221148.unity3d",
@@ -32651,6 +32748,7 @@
           "item_50619.unity3d",
           "item_50620.unity3d",
           "item_50621.unity3d",
+          "item_50622.unity3d",
           "item_5101.unity3d",
           "item_5102.unity3d",
           "item_5103.unity3d",
@@ -34320,6 +34418,10 @@
           "item_7783.unity3d",
           "item_7784.unity3d",
           "item_7785.unity3d",
+          "item_7786.unity3d",
+          "item_7787.unity3d",
+          "item_7788.unity3d",
+          "item_7789.unity3d",
           "item_80001.unity3d",
           "item_80002.unity3d",
           "item_80003.unity3d",
@@ -34835,7 +34937,14 @@
           "item_ex_thumb_3320.unity3d",
           "item_ex_thumb_3321.unity3d",
           "item_ex_thumb_3322.unity3d",
-          "item_ex_thumb_3323.unity3d"
+          "item_ex_thumb_3323.unity3d",
+          "item_ex_thumb_3324.unity3d",
+          "item_ex_thumb_3325.unity3d",
+          "item_ex_thumb_3326.unity3d",
+          "item_ex_thumb_3327.unity3d",
+          "item_ex_thumb_3328.unity3d",
+          "item_ex_thumb_3329.unity3d",
+          "item_ex_thumb_3330.unity3d"
         ],
         "missing_generated_bundles": [
           "item_0001.unity3d",
@@ -35570,6 +35679,7 @@
           "item_2087.unity3d",
           "item_2088.unity3d",
           "item_2089.unity3d",
+          "item_2090.unity3d",
           "item_210003.unity3d",
           "item_210006.unity3d",
           "item_210010.unity3d",
@@ -35580,6 +35690,7 @@
           "item_210018.unity3d",
           "item_210023.unity3d",
           "item_210029.unity3d",
+          "item_210030.unity3d",
           "item_210031.unity3d",
           "item_210034.unity3d",
           "item_210035.unity3d",
@@ -35597,6 +35708,8 @@
           "item_211019.unity3d",
           "item_211024.unity3d",
           "item_211030.unity3d",
+          "item_211033.unity3d",
+          "item_211034.unity3d",
           "item_211039.unity3d",
           "item_211046.unity3d",
           "item_211048.unity3d",
@@ -35609,6 +35722,8 @@
           "item_211119.unity3d",
           "item_211124.unity3d",
           "item_211130.unity3d",
+          "item_211133.unity3d",
+          "item_211134.unity3d",
           "item_211139.unity3d",
           "item_211146.unity3d",
           "item_211148.unity3d",
@@ -35625,6 +35740,7 @@
           "item_220018.unity3d",
           "item_220023.unity3d",
           "item_220029.unity3d",
+          "item_220030.unity3d",
           "item_220031.unity3d",
           "item_220034.unity3d",
           "item_220035.unity3d",
@@ -35642,6 +35758,8 @@
           "item_221019.unity3d",
           "item_221024.unity3d",
           "item_221030.unity3d",
+          "item_221033.unity3d",
+          "item_221034.unity3d",
           "item_221039.unity3d",
           "item_221046.unity3d",
           "item_221048.unity3d",
@@ -35654,6 +35772,8 @@
           "item_221119.unity3d",
           "item_221124.unity3d",
           "item_221130.unity3d",
+          "item_221133.unity3d",
+          "item_221134.unity3d",
           "item_221139.unity3d",
           "item_221146.unity3d",
           "item_221148.unity3d",
@@ -36160,6 +36280,7 @@
           "item_50619.unity3d",
           "item_50620.unity3d",
           "item_50621.unity3d",
+          "item_50622.unity3d",
           "item_5101.unity3d",
           "item_5102.unity3d",
           "item_5103.unity3d",
@@ -37829,6 +37950,10 @@
           "item_7783.unity3d",
           "item_7784.unity3d",
           "item_7785.unity3d",
+          "item_7786.unity3d",
+          "item_7787.unity3d",
+          "item_7788.unity3d",
+          "item_7789.unity3d",
           "item_80001.unity3d",
           "item_80002.unity3d",
           "item_80003.unity3d",
@@ -38344,11 +38469,18 @@
           "item_ex_thumb_3320.unity3d",
           "item_ex_thumb_3321.unity3d",
           "item_ex_thumb_3322.unity3d",
-          "item_ex_thumb_3323.unity3d"
+          "item_ex_thumb_3323.unity3d",
+          "item_ex_thumb_3324.unity3d",
+          "item_ex_thumb_3325.unity3d",
+          "item_ex_thumb_3326.unity3d",
+          "item_ex_thumb_3327.unity3d",
+          "item_ex_thumb_3328.unity3d",
+          "item_ex_thumb_3329.unity3d",
+          "item_ex_thumb_3330.unity3d"
         ]
       },
       "blog": {
-        "official_bundles": 1264,
+        "official_bundles": 1265,
         "reviewed_bundles": 0,
         "generated_bundles": 1,
         "missing_reviewed_bundles": [
@@ -39458,6 +39590,7 @@
           "blog1593.unity3d",
           "blog1594.unity3d",
           "blog1595.unity3d",
+          "blog1596.unity3d",
           "blog50010.unity3d",
           "blog50011.unity3d",
           "blog50012.unity3d",
@@ -40723,6 +40856,7 @@
           "blog1593.unity3d",
           "blog1594.unity3d",
           "blog1595.unity3d",
+          "blog1596.unity3d",
           "blog50010.unity3d",
           "blog50011.unity3d",
           "blog50012.unity3d",
@@ -48205,7 +48339,7 @@
         ]
       },
       "blog_thumbnail": {
-        "official_bundles": 1264,
+        "official_bundles": 1265,
         "reviewed_bundles": 0,
         "generated_bundles": 0,
         "missing_reviewed_bundles": [
@@ -49315,6 +49449,7 @@
           "blog1593_thumb.unity3d",
           "blog1594_thumb.unity3d",
           "blog1595_thumb.unity3d",
+          "blog1596_thumb.unity3d",
           "blog50010_thumb.unity3d",
           "blog50011_thumb.unity3d",
           "blog50012_thumb.unity3d",
@@ -50581,6 +50716,7 @@
           "blog1593_thumb.unity3d",
           "blog1594_thumb.unity3d",
           "blog1595_thumb.unity3d",
+          "blog1596_thumb.unity3d",
           "blog50010_thumb.unity3d",
           "blog50011_thumb.unity3d",
           "blog50012_thumb.unity3d",
