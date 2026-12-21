@@ -86,7 +86,11 @@ _REPO_ROOT = Path(__file__).resolve().parents[1]
 if str(_REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(_REPO_ROOT))
 
-from pipelines.core.hashing import sha256_bytes, sha256_file
+from pipelines.core.hashing import sha256_bytes
+try:
+    from asset_cli_backend import NativeError, call as _native_call, sha256_file
+except ImportError:
+    from scripts.asset_cli_backend import NativeError, call as _native_call, sha256_file
 
 # The provenance gate is the producer's, imported rather than re-implemented:
 # two compare implementations would be two chances to disagree about what "an
@@ -589,6 +593,13 @@ def validate_manifest(manifest: Any, *, asset_version: str,
     :func:`validate_release_provenance` (the producer's ``check_release_commits``) right after
     this, before anything is downloaded or written.
     """
+    try:
+        native = _native_call("mirror-validate", document=manifest, asset_version=asset_version,
+                              expected_head_commit=expected_head_commit)
+    except NativeError as error:
+        raise AssetsMirrorError(str(error)) from error
+    if native is not None:
+        return native
     problems: list[str] = []
 
     if not isinstance(manifest, dict):
@@ -862,6 +873,13 @@ def verify_manifest_objects(
     same digest, the object must exist in the pool, and the pool bytes must hash back to
     ``artifact_sha256``.
     """
+    try:
+        native = _native_call("mirror-verify", document=manifest, root=str(pool.root),
+                              checksums_text=checksums_text or "")
+    except NativeError as error:
+        raise AssetsMirrorError(str(error)) from error
+    if native is not None:
+        return PoolVerification(**native)
     result = PoolVerification(ok=True)
     entries = manifest.get("entries") if isinstance(manifest, dict) else None
     if not isinstance(entries, list):

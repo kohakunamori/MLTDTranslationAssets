@@ -11,6 +11,7 @@ node_modules/
 d1-contributions-sync/
 work/
 /local-data/
+/tools/mltd-asset-cli/bin/
 .wrangler/
 asset-server/.env
 asset-server/generated-assets/.env

@@ -117,7 +117,11 @@ _REPO_ROOT = Path(__file__).resolve().parents[1]
 if str(_REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(_REPO_ROOT))
 
-from pipelines.core.hashing import sha256_bytes, sha256_file
+from pipelines.core.hashing import sha256_bytes
+try:
+    from asset_cli_backend import NativeError, call as _native_call, sha256_file
+except ImportError:
+    from scripts.asset_cli_backend import NativeError, call as _native_call, sha256_file
 
 MANIFEST_KIND = "mltd-assets-generated-manifest"
 MANIFEST_SCHEMA_VERSION = 1
@@ -718,6 +722,10 @@ class GeneratedStore:
         flat = self.object_path(digest)
         if flat.is_file():
             return flat
+        actual = sha256_file(legacy)
+        if actual != digest:
+            raise GeneratedStoreError(
+                f"store is corrupt: legacy object {digest} hashes to {actual}; refusing to adopt")
         flat.parent.mkdir(parents=True, exist_ok=True)
         handle, tmp_name = tempfile.mkstemp(prefix=f".{digest[:12]}.", suffix=".tmp",
                                             dir=str(flat.parent))
@@ -761,6 +769,14 @@ class GeneratedStore:
                 "so it is indistinguishable from a failed download or a lost artifact; a "
                 "surface that produced nothing must be an error, not a zero-byte payload."
             )
+        try:
+            native = _native_call("cas-put", root=str(self.root), source=str(src))
+        except NativeError as error:
+            raise GeneratedStoreError(str(error)) from error
+        if native is not None:
+            return CasObject(native["digest"], native["object_path"],
+                             self.root / native["object_path"], native["size"],
+                             deduped=native["deduped"])
         digest = sha256_file(src)
         rel_path = cas_object_path(digest).as_posix()
         dest = self.object_path(digest)
@@ -1447,6 +1463,16 @@ class GeneratedStore:
         """
         version = validate_asset_version(asset_version)
         report = VerifyReport(asset_version=version, ok=False)
+        # Provenance is a property of the read and keeps using the producer's
+        # existing injectable ancestry gate. Native local verification writes
+        # nothing and preserves the same report and exact declared paths.
+        if self.snapshot_commit is None:
+            try:
+                native = _native_call("generated-verify", root=str(self.root), asset_version=version)
+            except NativeError as error:
+                raise GeneratedStoreError(str(error)) from error
+            if native is not None:
+                return VerifyReport(**native)
         failures = report.failures
 
         manifest_path = self.manifest_path(version)

@@ -17,6 +17,7 @@ import os
 from pathlib import Path, PurePosixPath
 import re
 import shutil
+import sys
 import tarfile
 import tempfile
 import threading
@@ -27,6 +28,12 @@ import requests
 from urllib3.exceptions import HTTPError as StreamError
 
 ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+try:
+    from asset_cli_backend import NativeError, call as _native_call, enabled as _native_enabled, sha256_file
+except ImportError:
+    from scripts.asset_cli_backend import NativeError, call as _native_call, enabled as _native_enabled, sha256_file
 HEX = re.compile(r'[0-9a-f]{64}')
 
 # Each immutable cache piece fits comfortably below Cloudflare Workers' request-body limit.
@@ -37,8 +44,7 @@ PACK_TARGET_BYTES = 1024 * 1024
 
 
 def sha256(path):
-    with Path(path).open('rb') as stream:
-        return hashlib.file_digest(stream, 'sha256').hexdigest()
+    return sha256_file(Path(path))
 
 
 def retained_versions(root):
@@ -55,6 +61,8 @@ def references(root, versions=None):
     """Retain the union of explicitly retained, successful releases."""
     result = set()
     for version in retained_versions(root) if versions is None else versions:
+        if not isinstance(version, str) or re.fullmatch(r'[0-9]+', version) is None:
+            raise ValueError('Invalid retained release version')
         path = root / 'generated' / version / 'manifest.json'
         manifest = json.loads(path.read_text(encoding='utf-8'))
         if manifest.get('build_status') != 'success':
@@ -169,20 +177,37 @@ class Transport:
             time.sleep(min(2 ** attempt, 8))
 
     def inventory(self, prefix):
-        result, cursor = {}, None
+        if prefix not in ('objects/sha256/', 'build-cache/sha256/', 'packs/sha256/'):
+            raise ValueError('Invalid R2 inventory prefix')
+        result, cursor, seen = {}, None, set()
         while True:
             query = {'prefix': prefix}
             if cursor:
                 query['cursor'] = cursor
             page = self.request('inventory?' + urllib.parse.urlencode(query))
+            if not isinstance(page, dict) or not isinstance(page.get('objects'), list):
+                raise ValueError('Invalid R2 inventory page')
             self.record('listed_objects', len(page['objects']))
             for item in page['objects']:
-                if item.get('sha256') != item['key'].rsplit('/', 1)[-1]:
+                if (not isinstance(item, dict) or not isinstance(item.get('key'), str)
+                        or not item['key'].startswith(prefix)
+                        or not HEX.fullmatch(item['key'][len(prefix):])
+                        or item.get('sha256') != item['key'].rsplit('/', 1)[-1]
+                        or type(item.get('size')) is not int or item['size'] < 0):
                     raise ValueError('R2 inventory contains an unverified object')
+                if item['key'] in result and result[item['key']] != item['size']:
+                    raise ValueError('R2 inventory contains conflicting duplicate objects')
                 result[item['key']] = item['size']
+            if 'cursor' not in page:
+                raise ValueError('R2 inventory cursor is missing')
             cursor = page['cursor']
+            if cursor is not None and not isinstance(cursor, str):
+                raise ValueError('Invalid R2 inventory cursor')
             if not cursor:
                 return result
+            if cursor in seen:
+                raise ValueError('Repeated R2 inventory cursor')
+            seen.add(cursor)
 
     def delete(self, keys):
         """Called only while CI holds the shared r2-mutation lock."""
@@ -197,6 +222,7 @@ class Transport:
 
     def download_batch(self, items):
         """Amortize HTTPS round trips without duplicating objects in R2."""
+        _validate_batch_items(items)
         keys = ['objects/sha256/' + digest for digest, _, _ in items]
         expected = [{'key': key, 'size': item[1]} for key, item in zip(keys, items)]
         for attempt in range(5):
@@ -218,12 +244,15 @@ class Transport:
                     metadata = json.loads(response.raw.read(length))
                     if metadata != expected:
                         raise ValueError('R2 batch differs from verified inventory')
-                    for digest, size, path in items:
-                        path.parent.mkdir(parents=True, exist_ok=True)
-                        temporary = path.with_name(path.name + '.tmp')
-                        try:
+                    staged = []
+                    try:
+                        for digest, size, path in items:
+                            path.parent.mkdir(parents=True, exist_ok=True)
+                            handle, name = tempfile.mkstemp(prefix='.r2-batch-', suffix='.tmp', dir=path.parent)
+                            temporary = Path(name)
+                            staged.append((temporary, path))
                             remaining, checksum = size, hashlib.sha256()
-                            with temporary.open('wb') as output:
+                            with os.fdopen(handle, 'wb') as output:
                                 while remaining:
                                     chunk = response.raw.read(min(remaining, 1024 * 1024))
                                     if not chunk:
@@ -233,16 +262,74 @@ class Transport:
                                     remaining -= len(chunk)
                             if checksum.hexdigest() != digest:
                                 raise ValueError('R2 batch object checksum mismatch')
+                        if response.raw.read(1):
+                            raise ValueError('Unexpected trailing R2 batch bytes')
+                        for temporary, path in staged:
                             temporary.replace(path)
-                        finally:
+                    finally:
+                        for temporary, _ in staged:
                             temporary.unlink(missing_ok=True)
-                    if response.raw.read(1):
-                        raise ValueError('Unexpected trailing R2 batch bytes')
                     return
             except (OSError, requests.RequestException, StreamError):
                 if attempt == 4:
                     raise RuntimeError('R2 batch transport failed') from None
             time.sleep(min(2 ** attempt, 8))
+
+
+class NativeTransport(Transport):
+    """Go streams with the existing Python retry, budget and accounting gates."""
+
+    def request(self, key, *, path=None, put=False):
+        for attempt in range(5):
+            self.record('class_a_list' if key.startswith('inventory?') else
+                        'class_a_put' if put else 'class_b_get')
+            try:
+                result = _native_call("r2-request", persistent=False, endpoint=self.url, token=self.token,
+                                      key=key, path=str(path) if path is not None else "", put=put)
+                if result is None:
+                    raise RuntimeError('Native R2 transport was selected but became unavailable')
+                return None if path is not None and not put else result
+            except NativeError as error:
+                if error.kind != "transient":
+                    raise ValueError(str(error)) from error
+                if attempt == 4:
+                    raise RuntimeError(f'R2 transport failed: {key}') from None
+            time.sleep(min(2 ** attempt, 8))
+
+    def download_batch(self, items):
+        _validate_batch_items(items)
+        for attempt in range(5):
+            self.record('class_b_get', len(items))
+            self.record('batch_http')
+            try:
+                result = _native_call("r2-batch", persistent=False, endpoint=self.url, token=self.token,
+                                      items=[{"digest": digest, "size": size, "path": str(path)}
+                                             for digest, size, path in items])
+                if result is None:
+                    raise RuntimeError('Native R2 transport was selected but became unavailable')
+                return None
+            except NativeError as error:
+                if error.kind != "transient":
+                    raise ValueError(str(error)) from error
+                if attempt == 4:
+                    raise RuntimeError('R2 batch transport failed') from None
+            time.sleep(min(2 ** attempt, 8))
+
+
+def _validate_batch_items(items):
+    if not 1 <= len(items) <= 32:
+        raise ValueError('R2 batch requires 1 to 32 objects')
+    destinations, total = set(), 0
+    for digest, size, path in items:
+        if not isinstance(digest, str) or not HEX.fullmatch(digest) or type(size) is not int or size < 0:
+            raise ValueError('Invalid R2 batch object')
+        total += size
+        if total > 4 * 1024 * 1024:
+            raise ValueError('R2 batch exceeds 4 MiB')
+        identity = os.path.normcase(str(Path(path).resolve()))
+        if identity in destinations:
+            raise ValueError('Duplicate R2 batch destination')
+        destinations.add(identity)
 
 
 def upload(transport, key, path, existing):
@@ -500,6 +587,21 @@ def publish_small_object_packs(sources, sizes, transport):
     existing = transport.inventory('packs/sha256/')
     members, pack_sizes = {}, {}
     with tempfile.TemporaryDirectory(prefix='mltd-small-object-packs-') as directory:
+        try:
+            native = _native_call("pack-build", sources=[
+                {"digest": digest, "path": str(source), "size": size}
+                for digest, source, size in eligible], out_dir=directory,
+                limits={"max_member_bytes": PACK_MAX_MEMBER_BYTES, "target_bytes": PACK_TARGET_BYTES})
+        except NativeError as error:
+            raise ValueError(str(error)) from error
+        if native is not None:
+            members, pack_sizes = native["packed_objects"], native["pack_sizes"]
+            for pack_digest in pack_sizes:
+                upload(transport, 'packs/sha256/' + pack_digest,
+                       Path(directory) / pack_digest, existing)
+            print(f'R2 edge packs: {len(members)} small objects in {len(pack_sizes)} '
+                  f'immutable packs ({sum(pack_sizes.values()) / 1024**2:.1f} MiB)', flush=True)
+            return members, pack_sizes
         target = Path(directory) / 'pack.bin'
         offsets, current_size = [], 0
 
@@ -646,6 +748,13 @@ def prune(root, transport, *, apply=False):
     remove = sorted(existing.keys() - keep)
     report = {'retained_versions': versions, 'delete_objects': len(remove),
               'delete_bytes': sum(existing[k] for k in remove), 'applied': apply}
+    try:
+        native = _native_call("r2-prune-plan", versions=versions, keep=sorted(keep), inventory=existing)
+    except NativeError as error:
+        raise ValueError(str(error)) from error
+    if native is not None:
+        remove, report = native["remove_keys"], native["report"]
+        report['applied'] = apply
     if apply and remove:
         transport.delete(remove)
         # The pre-delete inventory proved every retained key existed. CI holds
@@ -677,7 +786,7 @@ def main():
     parser.add_argument('--samples', type=int)
     parser.add_argument('--overlay-version')
     args = parser.parse_args()
-    transport = Transport(args.root)
+    transport = NativeTransport(args.root) if _native_enabled() else Transport(args.root)
     try:
         if args.action == 'publish':
             publish(args.root, transport, args.workers)

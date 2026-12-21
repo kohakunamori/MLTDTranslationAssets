@@ -4,6 +4,13 @@
 Worker 绑定私有 bucket `mltd-localized-assets`，按编译进部署的路径表读取汉化文件。
 没覆盖的文件、其他游戏资源版本、R2 读取失败均转发官方 CDN。
 
+确定性的本地对象操作与 R2 单步传输可选择
+[`mltd-asset-cli`](../../tools/mltd-asset-cli/README.md)。它是独立的 Go 1.24
+标准库模块；Python publisher 仍是清单、tar/gzip 缓存归档、重试、Class A/Class B
+计数、预算和发布事务的权威协调层。`MLTD_ASSET_BACKEND=auto` 找不到二进制时使用
+原 Python 实现；显式 `python`、`go` 或 `MLTD_ASSET_CLI` 的选择与失败语义见该工具
+文档。Go 工具没有默认真实 endpoint，也不更改仓库现有默认网络配置。
+
 ```mermaid
 flowchart LR
   Source[Git：汉化源文件] --> Build[CI 重打包和独立校验]
@@ -21,7 +28,9 @@ flowchart LR
 ## 发布与跨版本复用
 
 1. 从 R2 恢复保留版本的对象和解析缓存；构建阶段仍使用本地 `generated/` 工作目录。
-   恢复通过每批最多 32 个对象、4 MiB 的带鉴权只读传输减少 HTTPS 往返，客户端仍逐对象验证 SHA-256。
+   恢复通过每批最多 32 个对象、4 MiB 的带鉴权只读传输减少 HTTPS 往返。Go
+   `r2-batch` 在一次响应中流式读取并在原子安装前逐对象验证 SHA-256；Python
+   `NativeTransport` 保留 retry、预算和计数。客户端仍逐对象验证 SHA-256。
    大于 4 MiB 的对象独立流式传输，限制发布 Worker 的内存占用。
 2. 复用已经验证兼容的文字与图片成果，并合入新增的、独立审计通过的图片覆盖包。
 3. 本地验证每个文件的 SHA-256；仅上传 R2 缺少的对象，R2 再校验上传流的 SHA-256。
@@ -60,6 +69,11 @@ Git 只保留源文件、发布清单、校验和、R2 校验记录及代码，�
 256 KiB 的已 SHA-256 校验对象组合成不超过 1 MiB 的不可变包，存放于
 packs/sha256/<pack-digest>。Git 发布清单写入每个原对象的包偏移、包哈希与包
 大小，Worker 部署表携带经过清单核对的映射。
+
+启用 Go 后端时，`pack-build` 先按对象 digest 排序，在 256 KiB 成员上限与
+1 MiB pack 目标内生成确定性串接包；每个 pack 的名称是整个 pack 的 SHA-256。
+原始 CAS 对象保持不变，pack 只作为有界的读取加速层。Python 仍决定 eligible
+对象、上传顺序、发布证明和回滚元数据。
 
 客户端仍按原 URL 请求、使用原文件 SHA-256 作为 ETag，支持 HEAD、单段 Range、
 If-Range 和 If-None-Match。多个小文件命中同一个已缓存包时不需要分别读取 R2，
@@ -105,6 +119,7 @@ CI secrets：`CLOUDFLARE_API_TOKEN` 部署 Worker，`R2_PUBLISH_TOKEN` 访问发
 发布 URL 和 bucket 配置在 `configs/r2-storage.json`。
 
 ```bash
+go -C tools/mltd-asset-cli build -trimpath -o bin/mltd-asset-cli ./cmd/mltd-asset-cli
 python scripts/r2_release_storage.py restore
 python scripts/build_generated_release.py --reuse-published-images
 python scripts/r2_release_storage.py publish
@@ -112,6 +127,11 @@ python scripts/r2_release_storage.py publish
 python asset-server/cloudflare/build_index.py --apply
 cd asset-server/cloudflare && npx --yes wrangler@4 deploy
 ```
+
+上例的 `go build` 仅展示 Linux 原生文件位置；Windows 输出为
+`tools/mltd-asset-cli/bin/mltd-asset-cli.exe`。构建是可选优化，缺席时 Python
+回退仍可执行。Go CLI 自带的 `r2-prune-plan` 永远只生成 dry-run 计划；
+`prune --apply` 的实际删除仍只由上述 Python 流程在完整验收通过后执行。
 
 网关部署仅需 Git 元数据，不必下载全部对象。线上验收从 R2 恢复固定种子的样本和资源索引：
 

@@ -26,5 +26,10 @@
 
 重打包后的汉化资源由私有 Cloudflare R2 bucket 分发，Git 保留汉化源文件和发布元数据。
 详见 [R2 发布及缓存机制](asset-server/cloudflare/README.md) 和 [汉化目录规划](docs/LOCALIZATION_LAYOUT.md)。
+确定性的哈希、本地 CAS、小对象 pack、生成物校验和 R2 单步传输可选使用
+[`mltd-asset-cli`](tools/mltd-asset-cli/README.md)。它是 Go 1.24 标准库工具；
+Python 适配器在 `MLTD_ASSET_BACKEND=auto` 且找不到二进制时保留原实现。现有 Python
+CLI、producer 额外输出以及 UnityPy、Pillow、ASTC、LLM、清单和 tar/gzip 发布事务
+继续作为权威生产流程。
 CI 已统一为质量检查、生产发布和模型冒烟三个入口，运行机制与阶段图见 [CI 说明](docs/CI.md)。
 大模型译文效果、人工参考对照与分阶段优化见 [汉化质量优化](docs/TRANSLATION_QUALITY.md)。

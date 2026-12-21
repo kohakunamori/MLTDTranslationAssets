@@ -53,7 +53,11 @@ import release_reuse
 import bundle_incremental as incremental
 import source_provenance
 import reuse_published_images
-from pipelines.core.hashing import sha256_bytes, sha256_file, sha256_text
+from pipelines.core.hashing import sha256_bytes, sha256_text
+try:
+    from asset_cli_backend import sha256_file
+except ImportError:
+    from scripts.asset_cli_backend import sha256_file
 from pipelines.text.mltd_localize_gtx import parse_records, read_gtx
 from pipelines.text.mltd_localization_pipeline import (
     build_resolver, resolve_translation, is_source_text,

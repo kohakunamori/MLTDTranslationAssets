@@ -13,6 +13,7 @@ on:
       - 'manifests/**'
       - 'pipelines/**'
       - 'scripts/**'
+      - 'tools/**'
       - 'schema/**'
       - 'asset-server/**'
       - 'configs/localization-pipeline.json'
@@ -29,6 +30,7 @@ on:
       - 'manifests/**'
       - 'pipelines/**'
       - 'scripts/**'
+      - 'tools/**'
       - 'schema/**'
       - 'asset-server/**'
       - 'configs/localization-pipeline.json'
@@ -136,6 +138,17 @@ jobs:
         with:
           python-version: '3.11'
 
+      - name: Set up Go for native data tools
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
+        with:
+          go-version: '1.24.x'
+          cache: false
+
+      - name: Verify and build native data tools
+        run: |
+          go -C tools/mltd-asset-cli test -race ./...
+          go -C tools/mltd-asset-cli build -trimpath -o "$RUNNER_TEMP/mltd-asset-cli" ./cmd/mltd-asset-cli
+
       - name: Set up uv
         # uv resolves and installs the same nine packages in about a second
         # where pip took six.  Its cache key follows `**/requirements*.txt` by
@@ -152,6 +165,14 @@ jobs:
 
       - name: Scenario layout targeted regression
         run: python -m pytest scripts/test_scenario_text_layout.py -q -x --maxfail=3
+
+      - name: Native asset compatibility contracts
+        env:
+          MLTD_ASSET_BACKEND: go
+          MLTD_ASSET_CLI: ${{ runner.temp }}/mltd-asset-cli
+        run: |
+          python -m pytest scripts/test_assets_generated_index.py scripts/test_build_generated_release.py scripts/test_assets_mirror.py -q
+          python -m pytest scripts/test_asset_cli_backend.py scripts/test_native_r2_transport.py scripts/test_r2_release_storage.py -q
 
       - name: Run the offline suites that gate publishing
         # Workflow contracts run below; actionlint also validates Actions syntax.
