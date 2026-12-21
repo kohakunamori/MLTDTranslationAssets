@@ -33,8 +33,9 @@ COPY tools/asset_version.py /app/tools/asset_version.py
 # 镜像内以 `python scripts/assets_mirror.py` 直接运行（非包导入）时，
 # sys.path[0] 是 /app/scripts，assets_mirror 的兼容层走「顶层模块名」分支；
 # 以包方式导入（如 asset-server/assets_route.py）时走 `scripts.*` 分支。
-# 两种布局都要求 producer 与 mirror 同目录/同包，因此这里的两个 COPY 都是
-# 闭包必需项，删一不可。
+# 两种布局都要求 producer、native adapter 与 mirror 同目录/同包，因此这里的
+# 三个 COPY 都是闭包必需项，删一不可。
+COPY scripts/asset_cli_backend.py /app/scripts/asset_cli_backend.py
 COPY scripts/assets_generated_index.py /app/scripts/assets_generated_index.py
 COPY scripts/assets_mirror.py /app/scripts/assets_mirror.py
 
