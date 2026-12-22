@@ -22,6 +22,12 @@ def test_gateway_sample_acceptance_only_plans_retention():
     assert "python scripts/r2_release_storage.py prune" in prune[0]["run"]
 
 
+def test_gateway_checkout_includes_python_backend_dependency():
+    steps = gateway_steps()
+    checkout = next(step for step in steps if step.get("name") == "Checkout the release tree")
+    assert "pipelines" in checkout["with"]["sparse-checkout"].splitlines()
+
+
 def test_gateway_retention_plan_follows_live_proof_and_preserves_stale_head_guard():
     steps = gateway_steps()
     plan = next(i for i, step in enumerate(steps) if "r2_release_storage.py prune" in step.get("run", ""))

@@ -47,6 +47,7 @@ jobs:
             asset-server
             configs
             manifests
+            pipelines
             scripts
 
       - name: Add the generated release to the checkout
