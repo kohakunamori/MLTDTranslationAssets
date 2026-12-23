@@ -56,6 +56,10 @@ def test_only_three_entry_points_and_no_dispatch_chains():
     for path in FLOWS.glob('*.yml'):
         doc = workflow(path.name)
         triggers = doc.get('on', doc.get(True))
+        if path.name == 'r2-gc.yml':
+            # Dedicated weekly R2 retention maintenance workflow; does not enter production dispatch chains.
+            assert set(triggers) == {'schedule', 'workflow_dispatch'}
+            continue
         assert 'schedule' not in triggers  # the external scheduler remains the clock
         if 'workflow_dispatch' in triggers:
             entries.add(path.name)

@@ -1,0 +1,198 @@
+name: R2 retention cleanup
+
+'on':
+  schedule:
+    - cron: '17 7 * * 0'
+  workflow_dispatch:
+    inputs:
+      apply:
+        description: 'Delete unreferenced R2 objects/packs/chunks after live verification (false = dry run)'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: 'true'
+  MLTD_ASSET_BACKEND: ${{ vars.MLTD_ASSET_BACKEND || 'go' }}
+
+concurrency:
+  group: r2-retention-cleanup
+  cancel-in-progress: false
+
+jobs:
+  gc:
+    concurrency:
+      group: r2-mutation
+      queue: max
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      MLTD_ASSET_CLI: ${{ github.workspace }}/tools/mltd-asset-cli/bin/mltd-asset-cli
+    steps:
+      - name: Check whether R2 publish token is configured
+        id: guard
+        env:
+          TOKEN: ${{ secrets.R2_PUBLISH_TOKEN }}
+        run: |
+          if [ -z "$TOKEN" ]; then
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+            echo "::warning title=R2 GC skipped::R2_PUBLISH_TOKEN is not set."
+          else
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Checkout repository metadata
+        if: steps.guard.outputs.configured == 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: main
+          fetch-depth: 0
+          filter: blob:none
+          sparse-checkout: |
+            .github
+            asset-server
+            configs
+            manifests
+            pipelines
+            scripts
+            tools
+
+      - name: Add retained generated release metadata to the checkout
+        if: steps.guard.outputs.configured == 'true'
+        run: |
+          set -euo pipefail
+          manifests=()
+          while IFS= read -r pattern; do
+            [ -n "$pattern" ] && manifests+=("$pattern")
+          done < <(python3 - <<'PY'
+          import json, subprocess
+          from pathlib import Path
+          versions = set()
+          av_path = Path("manifests/asset-version.json")
+          if av_path.is_file():
+              versions.add(str(json.loads(av_path.read_text(encoding="utf-8"))["asset_version"]))
+          raw = subprocess.check_output(["git", "show", "HEAD:generated/r2-storage.json"], text=True)
+          for v in json.loads(raw).get("release_versions", []):
+              versions.add(str(v))
+          for v in sorted(versions):
+              if v.isdigit():
+                  print(f"/generated/{v}/manifest.json")
+          PY
+          )
+          git sparse-checkout set --no-cone \
+            /.github/ /asset-server/ /configs/ /manifests/ /pipelines/ /scripts/ /tools/ \
+            /generated/r2-storage.json "${manifests[@]}"
+
+      - name: Set up Python
+        if: steps.guard.outputs.configured == 'true'
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: '3.11'
+
+      - name: Set up Go for native asset CLI
+        if: steps.guard.outputs.configured == 'true' && env.MLTD_ASSET_BACKEND == 'go'
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
+        with:
+          go-version: '1.24.x'
+          cache: false
+
+      - name: Compute native CLI source identity
+        id: native-source
+        if: steps.guard.outputs.configured == 'true' && env.MLTD_ASSET_BACKEND == 'go'
+        run: |
+          set -euo pipefail
+          {
+            sha256sum tools/mltd-asset-cli/go.mod scripts/asset_cli_backend.py
+            find tools/mltd-asset-cli/cmd tools/mltd-asset-cli/internal \
+              -type f -name '*.go' ! -name '*_test.go' -print0 |
+              LC_ALL=C sort -z |
+              xargs -0 sha256sum
+          } | sha256sum | awk '{print "source_hash="$1}' >> "$GITHUB_OUTPUT"
+
+      - name: Restore exact native CLI binary
+        id: native-cli-cache
+        if: steps.guard.outputs.configured == 'true' && env.MLTD_ASSET_BACKEND == 'go'
+        continue-on-error: true
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: tools/mltd-asset-cli/bin/mltd-asset-cli
+          key: mltd-asset-cli-v1-${{ runner.os }}-${{ runner.arch }}-go1.24-${{ steps.native-source.outputs.source_hash }}
+
+      - name: Build native CLI on exact cache miss
+        if: steps.guard.outputs.configured == 'true' && env.MLTD_ASSET_BACKEND == 'go' && steps.native-cli-cache.outputs.cache-hit != 'true'
+        run: |
+          set -euo pipefail
+          mkdir -p tools/mltd-asset-cli/bin
+          CGO_ENABLED=0 go -C tools/mltd-asset-cli build -trimpath \
+            -o bin/mltd-asset-cli ./cmd/mltd-asset-cli
+
+      - name: Install verification dependencies
+        if: steps.guard.outputs.configured == 'true'
+        run: python -m pip install --quiet --disable-pip-version-check requests msgpack
+
+      - name: Ensure main has not moved and live gateway matches HEAD
+        if: steps.guard.outputs.configured == 'true'
+        run: |
+          set -euo pipefail
+          git fetch origin main
+          if [ "$(git rev-parse HEAD)" != "$(git rev-parse origin/main)" ]; then
+            echo "Main advanced; deferring R2 cleanup to the next run."
+            exit 0
+          fi
+          python - <<'PY'
+          import json, sys, urllib.request
+          from pathlib import Path
+          sys.path.insert(0, "asset-server/cloudflare")
+          import build_index
+
+          root = Path(".").resolve()
+          version = build_index.detect_version(root, None)
+          manifest_commit = build_index.detect_commit(root, root / "generated" / version / "manifest.json", None)
+          req = urllib.request.Request(
+              "https://mltd-asset-cf.nyaneko.cn/healthz",
+              headers={"User-Agent": "mltd-r2-gc-check/1"},
+          )
+          with urllib.request.urlopen(req, timeout=30) as resp:
+              live = json.loads(resp.read().decode("utf-8"))
+          if not live.get("ok") or str(live.get("asset_version")) != version:
+              raise SystemExit(f"Live gateway version mismatch: live={live.get('asset_version')} expected={version}")
+          if live.get("source_commit") != manifest_commit:
+              raise SystemExit(f"Live gateway commit mismatch: live={live.get('source_commit')} expected={manifest_commit}")
+          print(f"Live gateway verified: version={version} source_commit={manifest_commit}")
+          PY
+
+      - name: Restore samples and verify live gateway before pruning
+        if: steps.guard.outputs.configured == 'true'
+        env:
+          R2_PUBLISH_TOKEN: ${{ secrets.R2_PUBLISH_TOKEN }}
+          R2_CI_CLASS_B_LIMIT: '200'
+        run: |
+          set -euo pipefail
+          python asset-server/cloudflare/build_index.py --apply --no-verify-hashes
+          python scripts/r2_release_storage.py restore --no-cache --samples 5
+          python asset-server/cloudflare/check_gateway.py \
+            --base https://mltd-asset-cf.nyaneko.cn --samples 5
+          python scripts/verify_packed_gateway.py --base https://mltd-asset-cf.nyaneko.cn
+
+      - name: Plan or apply verified R2 retention cleanup
+        if: steps.guard.outputs.configured == 'true'
+        env:
+          R2_PUBLISH_TOKEN: ${{ secrets.R2_PUBLISH_TOKEN }}
+          R2_CI_CLASS_B_LIMIT: '200'
+          APPLY_FLAG: ${{ (github.event_name == 'schedule' || inputs.apply == true) && '--apply' || '' }}
+        run: |
+          set -euo pipefail
+          git fetch origin main
+          if [ "$(git rev-parse HEAD)" != "$(git rev-parse origin/main)" ]; then
+            echo "Main advanced during verification; deferring R2 cleanup."
+            exit 0
+          fi
+          report="$(python scripts/r2_release_storage.py prune ${APPLY_FLAG} | tee /dev/stderr | tail -n 1)"
+          {
+            echo "### R2 retention cleanup"
+            echo "- mode: \`${APPLY_FLAG:-dry-run}\`"
+            echo "- report: \`${report}\`"
+          } >> "$GITHUB_STEP_SUMMARY"
