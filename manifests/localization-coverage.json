@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
-  "asset_version": "1080210",
-  "official_index_sha256": "15c457cc05051d5cd2f994248b75de026d64db3d33c488e0de8193fed32efd96",
+  "asset_version": "1080240",
+  "official_index_sha256": "17cb59ff61b7f38a0293142317989b9d83a4fad9415db9706791b8cfcb7a8444",
   "source_sync_complete": true,
   "sources": {
     "gtx_text": {
-      "official_bundles": 12119,
+      "official_bundles": 12122,
       "unsynchronized_bundles": []
     },
     "song_lyrics": {
@@ -19,7 +19,8 @@
   },
   "locales": {
     "accepted": 429148,
-    "accepted_with_kana_candidates": 3384
+    "accepted_with_kana_candidates": 3384,
+    "untranslated": 35
   },
   "repair_candidates": [],
   "images": {
@@ -8660,7 +8661,7 @@
         ]
       },
       "achievement": {
-        "official_bundles": 6939,
+        "official_bundles": 6940,
         "reviewed_bundles": 0,
         "generated_bundles": 0,
         "missing_reviewed_bundles": [
@@ -14694,6 +14695,7 @@
           "achievement_689.unity3d",
           "achievement_690.unity3d",
           "achievement_6903.unity3d",
+          "achievement_6904.unity3d",
           "achievement_6906.unity3d",
           "achievement_691.unity3d",
           "achievement_6910.unity3d",
@@ -21635,6 +21637,7 @@
           "achievement_689.unity3d",
           "achievement_690.unity3d",
           "achievement_6903.unity3d",
+          "achievement_6904.unity3d",
           "achievement_6906.unity3d",
           "achievement_691.unity3d",
           "achievement_6910.unity3d",
@@ -28472,7 +28475,7 @@
         ]
       },
       "gasha": {
-        "official_bundles": 1582,
+        "official_bundles": 1583,
         "reviewed_bundles": 0,
         "generated_bundles": 0,
         "missing_reviewed_bundles": [
@@ -29392,6 +29395,7 @@
           "gasha50996.unity3d",
           "gasha50999.unity3d",
           "gasha51002.unity3d",
+          "gasha51005.unity3d",
           "gasha59003.unity3d",
           "gasha60004.unity3d",
           "gasha60008.unity3d",
@@ -30976,6 +30980,7 @@
           "gasha50996.unity3d",
           "gasha50999.unity3d",
           "gasha51002.unity3d",
+          "gasha51005.unity3d",
           "gasha59003.unity3d",
           "gasha60004.unity3d",
           "gasha60008.unity3d",
@@ -31645,7 +31650,7 @@
         ]
       },
       "item_icons": {
-        "official_bundles": 3530,
+        "official_bundles": 3533,
         "reviewed_bundles": 0,
         "generated_bundles": 0,
         "missing_reviewed_bundles": [
@@ -32383,6 +32388,7 @@
           "item_2089.unity3d",
           "item_2090.unity3d",
           "item_210003.unity3d",
+          "item_210004.unity3d",
           "item_210006.unity3d",
           "item_210010.unity3d",
           "item_210013.unity3d",
@@ -32433,6 +32439,7 @@
           "item_211150.unity3d",
           "item_211151.unity3d",
           "item_220003.unity3d",
+          "item_220004.unity3d",
           "item_220006.unity3d",
           "item_220010.unity3d",
           "item_220013.unity3d",
@@ -32983,6 +32990,7 @@
           "item_50620.unity3d",
           "item_50621.unity3d",
           "item_50622.unity3d",
+          "item_50623.unity3d",
           "item_5101.unity3d",
           "item_5102.unity3d",
           "item_5103.unity3d",
@@ -35915,6 +35923,7 @@
           "item_2089.unity3d",
           "item_2090.unity3d",
           "item_210003.unity3d",
+          "item_210004.unity3d",
           "item_210006.unity3d",
           "item_210010.unity3d",
           "item_210013.unity3d",
@@ -35965,6 +35974,7 @@
           "item_211150.unity3d",
           "item_211151.unity3d",
           "item_220003.unity3d",
+          "item_220004.unity3d",
           "item_220006.unity3d",
           "item_220010.unity3d",
           "item_220013.unity3d",
@@ -36515,6 +36525,7 @@
           "item_50620.unity3d",
           "item_50621.unity3d",
           "item_50622.unity3d",
+          "item_50623.unity3d",
           "item_5101.unity3d",
           "item_5102.unity3d",
           "item_5103.unity3d",
