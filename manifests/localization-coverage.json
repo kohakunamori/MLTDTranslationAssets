@@ -18,9 +18,8 @@
     }
   },
   "locales": {
-    "accepted": 429122,
-    "accepted_with_kana_candidates": 3384,
-    "untranslated": 26
+    "accepted": 429148,
+    "accepted_with_kana_candidates": 3384
   },
   "repair_candidates": [],
   "images": {
