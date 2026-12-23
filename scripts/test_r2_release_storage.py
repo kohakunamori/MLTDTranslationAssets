@@ -181,7 +181,8 @@ def test_audited_overlay_transport_restores_new_outputs_before_unified_build(tmp
         tool.publish_overlay(tmp_path, remote, '100')
 
 
-def test_third_version_prunes_old_exclusive_bytes_but_keeps_shared_and_sources(tmp_path):
+def test_third_version_prunes_old_exclusive_bytes_but_keeps_shared_and_sources(tmp_path, monkeypatch):
+    monkeypatch.setattr(tool, 'PACK_BUCKETS', 1)
     obj, _ = fixture(tmp_path)
     remote = Remote()
     old = tmp_path / 'generated/objects/sha256' / hashlib.sha256(b'old-only').hexdigest()
@@ -288,6 +289,7 @@ def test_invalid_chunk_lengths_fail_before_remote_download(tmp_path, monkeypatch
 
 def test_immutable_edge_packs_share_many_small_objects_and_gc_them(tmp_path, monkeypatch):
     fixture(tmp_path)
+    monkeypatch.setattr(tool, 'PACK_BUCKETS', 1)
     monkeypatch.setattr(tool, 'PACK_TARGET_BYTES', 35)
     monkeypatch.setattr(tool, 'PACK_MAX_MEMBER_BYTES', 16)
     samples = {}
@@ -507,3 +509,45 @@ def test_gc_detects_acknowledged_but_not_deleted_keys(tmp_path):
     remote.delete = lambda _: None
     with pytest.raises(ValueError, match='retention verification'):
         tool.prune(tmp_path, remote, apply=True)
+
+
+def test_bucketed_packs_isolate_changes_and_match_go_python_parity(tmp_path, monkeypatch):
+    monkeypatch.setattr(tool, 'PACK_BUCKETS', 8)
+    monkeypatch.setattr(tool, 'PACK_TARGET_BYTES', 256)
+    monkeypatch.setattr(tool, 'PACK_MAX_MEMBER_BYTES', 64)
+    sources, sizes = {}, {}
+    for i in range(24):
+        body = f'bucket-item-{i:02d}'.encode('ascii')
+        digest = hashlib.sha256(body).hexdigest()
+        path = tmp_path / digest
+        path.write_bytes(body)
+        sources[digest] = path
+        sizes[digest] = len(body)
+
+    remote_a = Remote()
+    members_a, packs_a = tool.publish_small_object_packs(sources, sizes, remote_a)
+    assert len(packs_a) >= 4
+
+    # Python fallback must match the active backend bit-for-bit.
+    monkeypatch.setattr(tool, '_native_call', lambda *_a, **_k: None)
+    remote_py = Remote()
+    members_py, packs_py = tool.publish_small_object_packs(sources, sizes, remote_py)
+    assert members_py == members_a
+    assert packs_py == packs_a
+
+    # Adding one object may only change its own hash bucket's pack(s).
+    extra = b'single-extra-bucket-item'
+    extra_digest = hashlib.sha256(extra).hexdigest()
+    extra_path = tmp_path / extra_digest
+    extra_path.write_bytes(extra)
+    sources[extra_digest] = extra_path
+    sizes[extra_digest] = len(extra)
+    target_bucket = (int(extra_digest[:2], 16) * tool.PACK_BUCKETS) >> 8
+
+    remote_b = Remote()
+    members_b, packs_b = tool.publish_small_object_packs(sources, sizes, remote_b)
+    invalidated = set(packs_a) - set(packs_b)
+    assert len(invalidated) <= 1
+    for digest, pin in members_a.items():
+        if ((int(digest[:2], 16) * tool.PACK_BUCKETS) >> 8) != target_bucket:
+            assert members_b[digest] == pin

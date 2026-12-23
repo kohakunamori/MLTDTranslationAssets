@@ -3,20 +3,17 @@
   "name": "mltd-assets",
   "main": "src/index.js",
   "compatibility_date": "2026-01-01",
-  "workers_dev": true,
+  "workers_dev": false,
   "r2_buckets": [{"binding": "ASSETS", "bucket_name": "mltd-localized-assets"}],
   "observability": {
     "enabled": true,
     "head_sampling_rate": 0.05
   },
-  // No storage binding: the gateway carries src/index.json and reads the
-  // translated bytes straight out of the GitHub repository at a pinned commit
-  // (see README.md).  Everything about *which* release that is lives in
-  // src/index.json, which build_index.py generates.
+  // The gateway carries src/index.json (compiled by build_index.py) and serves
+  // immutable SHA-256 objects and packs from the private R2 bucket ASSETS.
   //
-  // The custom domain is the address clients are meant to use: *.workers.dev is
-  // DNS-poisoned in mainland China, so the bare workers.dev hostname is only
-  // reachable from networks that can resolve it.
+  // The custom domain is required for both mainland China reachability and the
+  // Cloudflare Cache API (Cache API is disabled on *.workers.dev).
   "routes": [
     { "pattern": "mltd-asset-cf.nyaneko.cn", "custom_domain": true }
   ],

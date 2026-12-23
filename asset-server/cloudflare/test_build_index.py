@@ -217,17 +217,25 @@ def test_commit_resolution_failure_is_reported(tmp_path):
         subprocess.run = original
 
 
-def test_payload_is_a_flat_path_to_digest_table(tmp_path):
+def test_payload_is_a_compact_schema_v2_table(tmp_path):
     root = make_repo(tmp_path, entries=[(RUNTIME_A, LOGICAL_A, b"one"), (RUNTIME_B, LOGICAL_B, b"two")])
     index = build(root)
     payload = index.payload(built_at="2026-10-11T00:00:00Z")
 
-    assert payload["schema_version"] == 1
+    assert payload["schema_version"] == 2
     assert payload["asset_version"] == "1077741"
+    assert payload["asset_prefix"] == build_index.ASSET_PREFIX
     assert payload["source_commit"] == COMMIT
     assert payload["object_root"] == "generated/objects/sha256"
-    assert payload["objects"][RUNTIME_A] == hashlib.sha256(b"one").hexdigest()
-    assert payload["objects"][LOGICAL_A] == hashlib.sha256(b"one").hexdigest()
+    da = hashlib.sha256(b"one").hexdigest()
+    db = hashlib.sha256(b"two").hexdigest()
+    rel_ra = RUNTIME_A.removeprefix(build_index.ASSET_PREFIX)
+    rel_la = LOGICAL_A.removeprefix(build_index.ASSET_PREFIX)
+    rel_rb = RUNTIME_B.removeprefix(build_index.ASSET_PREFIX)
+    assert payload["digests"][payload["paths"][rel_ra]] == [da, 3]
+    assert payload["digests"][payload["paths"][rel_la]] == [da, 3]
+    assert payload["digests"][payload["paths"][rel_rb]] == [db, 3]
+    assert payload["pack_list"] == []
     assert payload["runtime_keys"] == 2 and payload["logical_keys"] == 2
     json.dumps(payload)  # the Worker imports exactly this as JSON
 
@@ -247,7 +255,9 @@ def test_apply_writes_the_index(tmp_path, capsys):
     code = build_index.main(["--repo-root", str(root), "--commit", COMMIT, "--out", str(out), "--apply"])
     assert code == 0
     payload = json.loads(out.read_text(encoding="utf-8"))
-    assert payload["objects"][RUNTIME_A] == hashlib.sha256(b"one").hexdigest()
+    rel_ra = RUNTIME_A.removeprefix(build_index.ASSET_PREFIX)
+    assert payload["schema_version"] == 2
+    assert payload["digests"][payload["paths"][rel_ra]][0] == hashlib.sha256(b"one").hexdigest()
     assert payload["built_at"].endswith("Z")
 
 
@@ -264,8 +274,12 @@ def test_gateway_table_includes_only_published_verified_pack_offsets(tmp_path):
     proof = root / 'generated/r2-storage.json'
     proof.write_text(json.dumps(state))
     index = build(root)
-    assert index.payload(built_at='test')['packs'] == state['packed_objects']
-    assert index.payload(built_at='test')['pack_sizes'] == state['pack_sizes']
+    payload = index.payload(built_at='test')
+    assert payload['pack_list'] == [[pack_sha, len(pack)]]
+    rel_ra = RUNTIME_A.removeprefix(build_index.ASSET_PREFIX)
+    rel_rb = RUNTIME_B.removeprefix(build_index.ASSET_PREFIX)
+    assert payload['digests'][payload['paths'][rel_ra]] == [da, len(body_a), 0, 0]
+    assert payload['digests'][payload['paths'][rel_rb]] == [db, len(body_b), 0, len(body_a)]
     state['packed_objects'][db] = [pack_sha, 5000]
     proof.write_text(json.dumps(state))
     with pytest.raises(build_index.PlanError, match='Pack size/offset'):

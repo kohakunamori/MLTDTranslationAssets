@@ -100,7 +100,18 @@ def load_release(root: Path, version: str) -> dict:
 
 def pick_translated(manifest: dict, pool: Path, samples: int, max_bytes: int, seed: int) -> list[dict]:
     entries = [e for e in manifest["entries"] if e.get("runtime_path")]
-    sizes = {id(e): entry_size(e, pool) for e in entries}
+    inventory_objects = None
+    sizes = {}
+    for e in entries:
+        path = pool / e["artifact_sha256"]
+        if path.is_file():
+            sizes[id(e)] = path.stat().st_size
+        else:
+            if inventory_objects is None:
+                inventory_objects = json.loads(
+                    (pool.parents[1] / "r2-storage.json").read_text(encoding="utf-8")
+                )["objects"]
+            sizes[id(e)] = entry_size(e, pool, inventory_objects=inventory_objects)
     rng = random.Random(seed)
     rng.shuffle(entries)
     chosen, budget = [], max_bytes
@@ -117,12 +128,15 @@ def pick_translated(manifest: dict, pool: Path, samples: int, max_bytes: int, se
     return chosen
 
 
-def entry_size(entry: dict, pool: Path) -> int:
+def entry_size(entry: dict, pool: Path, *, inventory_objects: dict | None = None) -> int:
     path = pool / entry['artifact_sha256']
     if path.is_file():
         return path.stat().st_size
-    inventory = json.loads((pool.parents[1] / 'r2-storage.json').read_text(encoding='utf-8'))
-    return inventory['objects'][entry['artifact_sha256']]
+    if inventory_objects is None:
+        inventory_objects = json.loads(
+            (pool.parents[1] / 'r2-storage.json').read_text(encoding='utf-8')
+        )['objects']
+    return inventory_objects[entry['artifact_sha256']]
 
 
 def check_health(runner: Runner, release: dict) -> None:

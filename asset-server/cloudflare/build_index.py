@@ -68,9 +68,28 @@ class Index:
         return sum(self.objects_bytes.values())
 
     def payload(self, *, built_at: str) -> dict:
+        pack_list = [
+            [pack_digest, pack_size]
+            for pack_digest, pack_size in sorted(self.pack_sizes.items())
+        ]
+        pack_id = {pack_digest: i for i, (pack_digest, _) in enumerate(pack_list)}
+        digests = []
+        digest_id = {}
+        for i, (digest, size) in enumerate(sorted(self.objects_bytes.items())):
+            digest_id[digest] = i
+            pin = self.packs.get(digest)
+            if pin is not None:
+                digests.append([digest, size, pack_id[pin[0]], pin[1]])
+            else:
+                digests.append([digest, size])
+        paths = {
+            key.removeprefix(ASSET_PREFIX): digest_id[digest]
+            for key, digest in sorted(self.objects.items())
+        }
         return {
-            "schema_version": 1,
+            "schema_version": 2,
             "asset_version": self.version,
+            "asset_prefix": ASSET_PREFIX,
             "repository": self.repository,
             "source_commit": self.source_commit,
             "object_root": self.object_root,
@@ -80,12 +99,9 @@ class Index:
             "total_bytes": self.total_bytes,
             "generated_at_utc": self.generated_at_utc,
             "built_at": built_at,
-            "objects": dict(sorted(self.objects.items())),
-            # Digest -> byte size, so a HEAD can be answered from the table
-            # without touching the repository at all.
-            "sizes": dict(sorted(self.objects_bytes.items())),
-            "packs": dict(sorted(self.packs.items())),
-            "pack_sizes": dict(sorted(self.pack_sizes.items())),
+            "paths": paths,
+            "digests": digests,
+            "pack_list": pack_list,
         }
 
 

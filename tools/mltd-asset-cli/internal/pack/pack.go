@@ -10,6 +10,7 @@ import (
 	"os"
 	"path/filepath"
 	"sort"
+	"strconv"
 
 	"mltd.local/assetcli/internal/digest"
 	"mltd.local/assetcli/internal/fileio"
@@ -18,6 +19,8 @@ import (
 const (
 	defaultMaxMemberBytes int64 = 256 * 1024
 	defaultTargetBytes    int64 = 1024 * 1024
+	defaultBuckets        int   = 128
+	maxBuckets            int   = 256
 )
 
 type Source struct {
@@ -29,6 +32,7 @@ type Source struct {
 type Limits struct {
 	MaxMemberBytes int64 `json:"max_member_bytes"`
 	TargetBytes    int64 `json:"target_bytes"`
+	Buckets        int   `json:"buckets,omitempty"`
 }
 
 // Pin is encoded as [packDigest, byteOffset].
@@ -45,7 +49,16 @@ func DefaultLimits() Limits {
 	return Limits{
 		MaxMemberBytes: defaultMaxMemberBytes,
 		TargetBytes:    defaultTargetBytes,
+		Buckets:        defaultBuckets,
 	}
+}
+
+func bucketIndex(hexDigest string, buckets int) (int, error) {
+	firstByte, err := strconv.ParseUint(hexDigest[:2], 16, 8)
+	if err != nil {
+		return 0, fmt.Errorf("invalid digest prefix %q: %w", hexDigest, err)
+	}
+	return (int(firstByte) * buckets) >> 8, nil
 }
 
 func emptyResult() Result {
@@ -71,6 +84,9 @@ func validateLimits(limits Limits) error {
 	}
 	if limits.MaxMemberBytes > limits.TargetBytes {
 		return fmt.Errorf("max_member_bytes must not exceed target_bytes")
+	}
+	if limits.Buckets < 1 || limits.Buckets > maxBuckets {
+		return fmt.Errorf("buckets must be between 1 and %d", maxBuckets)
 	}
 	return nil
 }
@@ -156,6 +172,9 @@ type stagedPack struct {
 
 func Build(sources []Source, outDir string, limits Limits) (Result, error) {
 	result := emptyResult()
+	if limits.Buckets == 0 {
+		limits.Buckets = defaultBuckets
+	}
 	if err := validateLimits(limits); err != nil {
 		return result, err
 	}
@@ -226,31 +245,45 @@ func Build(sources []Source, outDir string, limits Limits) (Result, error) {
 		return nil
 	}
 
-	buffer := make([]byte, digest.BufferBytes)
+	bucketed := make([][]Source, limits.Buckets)
 	for _, source := range eligible {
-		if current != nil && currentSize+source.Size > limits.TargetBytes {
-			if err := flush(); err != nil {
-				return result, err
-			}
-		}
-		if current == nil {
-			file, err := os.CreateTemp(stagingDir, "pack-*.bin")
-			if err != nil {
-				return result, fmt.Errorf("create staged pack: %w", err)
-			}
-			current = file
-			currentPath = file.Name()
-		}
-
-		offset := currentSize
-		if err := appendVerified(current, source, buffer); err != nil {
+		bucket, err := bucketIndex(source.Digest, limits.Buckets)
+		if err != nil {
 			return result, err
 		}
-		currentMembers = append(currentMembers, memberPin{digest: source.Digest, offset: offset})
-		currentSize += source.Size
+		bucketed[bucket] = append(bucketed[bucket], source)
 	}
-	if err := flush(); err != nil {
-		return result, err
+
+	buffer := make([]byte, digest.BufferBytes)
+	for _, group := range bucketed {
+		if len(group) == 0 {
+			continue
+		}
+		for _, source := range group {
+			if current != nil && currentSize+source.Size > limits.TargetBytes {
+				if err := flush(); err != nil {
+					return result, err
+				}
+			}
+			if current == nil {
+				file, err := os.CreateTemp(stagingDir, "pack-*.bin")
+				if err != nil {
+					return result, fmt.Errorf("create staged pack: %w", err)
+				}
+				current = file
+				currentPath = file.Name()
+			}
+
+			offset := currentSize
+			if err := appendVerified(current, source, buffer); err != nil {
+				return result, err
+			}
+			currentMembers = append(currentMembers, memberPin{digest: source.Digest, offset: offset})
+			currentSize += source.Size
+		}
+		if err := flush(); err != nil {
+			return result, err
+		}
 	}
 
 	sort.Slice(staged, func(i, j int) bool {

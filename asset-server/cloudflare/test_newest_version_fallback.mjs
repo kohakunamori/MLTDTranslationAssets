@@ -35,7 +35,24 @@ const OFFICIAL = 'https://td-assets.bn765.com';
 const PREFIX = 'production/2018/Android/';
 const GATEWAY = 'https://gateway.test';
 
-const table = JSON.parse(await readFile(INDEX_PATH, 'utf8'));
+const rawTable = JSON.parse(await readFile(INDEX_PATH, 'utf8'));
+const table = rawTable.schema_version === 2 && rawTable.paths && Array.isArray(rawTable.digests)
+  ? (() => {
+      const pfx = rawTable.asset_prefix || PREFIX;
+      const objects = {};
+      const sizes = {};
+      const packs = {};
+      for (const [rel, id] of Object.entries(rawTable.paths)) {
+        const row = rawTable.digests[id];
+        objects[pfx + rel] = row[0];
+        sizes[row[0]] = row[1];
+        if (row.length >= 4 && rawTable.pack_list?.[row[2]]) {
+          packs[row[0]] = [rawTable.pack_list[row[2]][0], row[3]];
+        }
+      }
+      return { asset_version: rawTable.asset_version, objects, sizes, packs };
+    })()
+  : rawTable;
 const PINNED = String(table.asset_version);
 /** A newer version than the pinned one, so the retry has something to aim at. */
 const NEWEST = String(Number(PINNED) + 9);

@@ -50,9 +50,31 @@ jobs:
             pipelines
             scripts
 
-      - name: Add the generated release to the checkout
+      - name: Add the retained generated release metadata to the checkout
         if: steps.guard.outputs.configured == 'true'
-        run: git sparse-checkout add generated
+        run: |
+          set -euo pipefail
+          manifests=()
+          while IFS= read -r pattern; do
+            [ -n "$pattern" ] && manifests+=("$pattern")
+          done < <(python - <<'PY'
+          import json, subprocess
+          from pathlib import Path
+          versions = set()
+          av_path = Path("manifests/asset-version.json")
+          if av_path.is_file():
+              versions.add(str(json.loads(av_path.read_text(encoding="utf-8"))["asset_version"]))
+          raw = subprocess.check_output(["git", "show", "HEAD:generated/r2-storage.json"], text=True)
+          for v in json.loads(raw).get("release_versions", []):
+              versions.add(str(v))
+          for v in sorted(versions):
+              if v.isdigit():
+                  print(f"/generated/{v}/manifest.json")
+          PY
+          )
+          git sparse-checkout set --no-cone \
+            /.github/ /asset-server/ /configs/ /manifests/ /pipelines/ /scripts/ \
+            /generated/r2-storage.json "${manifests[@]}"
 
       - name: Set up Python
         if: steps.guard.outputs.configured == 'true'

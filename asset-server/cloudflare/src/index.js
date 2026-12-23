@@ -17,18 +17,84 @@ import index from './index.json';
 
 const NAMESPACES = new Set(['assets', 'generated-assets', 'cn']);
 const DEFAULT_OFFICIAL_BASE = 'https://td-assets.bn765.com';
-const ASSET_PREFIX = 'production/2018/Android/';
+const DEFAULT_ASSET_PREFIX = 'production/2018/Android/';
 
-const ASSET_VERSION = String(index.asset_version || '');
-const OBJECTS = new Map(Object.entries(index.objects || {}));
-const SIZES = new Map(Object.entries(index.sizes || {}));
-const PACKS = new Map(Object.entries(index.packs || {}));
-const PACK_SIZES = new Map(Object.entries(index.pack_sizes || {}));
+/**
+ * Normalize either compact Schema v2 (`paths`, `digests`, `pack_list`) or legacy
+ * Schema v1 (`objects`, `sizes`, `packs`, `pack_sizes`) once at isolate startup.
+ * On v2 the imported tables are used directly without cloning into four Maps.
+ */
+function initTable(raw) {
+  const assetPrefix = String(raw.asset_prefix || DEFAULT_ASSET_PREFIX);
+  const meta = {
+    assetVersion: String(raw.asset_version || ''),
+    sourceCommit: String(raw.source_commit || ''),
+    repository: raw.repository,
+    runtimeKeys: raw.runtime_keys,
+    logicalKeys: raw.logical_keys,
+    totalBytes: raw.total_bytes,
+    builtAt: raw.built_at,
+    build: String(raw.source_commit || '').slice(0, 12),
+    assetPrefix,
+  };
+  if (raw.schema_version === 2 && raw.paths && Array.isArray(raw.digests)) {
+    return {
+      meta,
+      paths: raw.paths,
+      digests: raw.digests,
+      packList: Array.isArray(raw.pack_list) ? raw.pack_list : [],
+      pathCount: Object.keys(raw.paths).length,
+    };
+  }
+  const sizes = raw.sizes || {};
+  const packs = raw.packs || {};
+  const packSizes = raw.pack_sizes || {};
+  const packList = [];
+  const packIds = new Map();
+  for (const [packDigest, packSize] of Object.entries(packSizes)) {
+    packIds.set(packDigest, packList.length);
+    packList.push([packDigest, packSize]);
+  }
+  const digests = [];
+  const digestIds = new Map();
+  const paths = Object.create(null);
+  let pathCount = 0;
+  for (const [fullPath, digest] of Object.entries(raw.objects || {})) {
+    if (!fullPath.startsWith(assetPrefix)) continue;
+    let id = digestIds.get(digest);
+    if (id === undefined) {
+      id = digests.length;
+      digestIds.set(digest, id);
+      const size = sizes[digest];
+      const pin = packs[digest];
+      if (Array.isArray(pin) && pin.length === 2 && packIds.has(pin[0])) {
+        digests.push([digest, size, packIds.get(pin[0]), pin[1]]);
+      } else {
+        digests.push([digest, size]);
+      }
+    }
+    paths[fullPath.slice(assetPrefix.length)] = id;
+    pathCount++;
+  }
+  return { meta, paths, digests, packList, pathCount };
+}
+
+const TABLE = initTable(index);
+const ASSET_PREFIX = TABLE.meta.assetPrefix;
+const ASSET_VERSION = TABLE.meta.assetVersion;
+const PATHS = TABLE.paths;
+const DIGESTS = TABLE.digests;
+const PACK_LIST = TABLE.packList;
+const PATH_COUNT = TABLE.pathCount;
+const BUILD = TABLE.meta.build;
 const PACK_INFLIGHT = new Map();
+// Bounded in-isolate LRU avoids re-reading & copying full 1 MiB packs from the
+// Cache API on every small-object burst inside the same isolate.
+const PACK_MEM_CACHE = new Map();
+const PACK_MEM_MAX_ENTRIES = 8;
 // The cache address is stable across versions/deploys. Only the content hash
 // changes; immutable objects are never overwritten in the private bucket.
 const OBJECT_BASE = 'https://mltd-localized-assets.invalid/objects/sha256';
-const BUILD = String(index.source_commit || '').slice(0, 12);
 // The object address pins its bytes, so a cached copy cannot go stale.
 const OBJECT_CACHE_SECONDS = 31536000;
 // Cold byte-range misses below this bound read/cache the whole immutable
@@ -78,15 +144,15 @@ function usableVersion(value) {
 // No client IP, resource path, user agent, digest or request ID is logged.
 export default {
   async fetch(request, env, ctx) {
+    const url = new URL(request.url);
     const meter = {packGets: 0, objectGets: 0, sharedPack: false};
     let response;
     try {
-      response = await gatewayFetch(request, env, ctx, meter);
+      response = await gatewayFetch(request, url, env, ctx, meter);
       return response;
     } finally {
       // Only 5% of Workers requests are persisted by platform sampling.
-      if (env?.GATEWAY_METRICS_ENABLED === 'true' &&
-          new URL(request.url).pathname !== '/healthz') {
+      if (env?.GATEWAY_METRICS_ENABLED === 'true' && url.pathname !== '/healthz') {
         const headers = response?.headers;
         console.log('mltd_gateway_metrics ' + JSON.stringify({
           event: 'mltd_gateway_cache',
@@ -107,9 +173,7 @@ export default {
   },
 };
 
-async function gatewayFetch(request, env, ctx, meter) {
-    const url = new URL(request.url);
-
+async function gatewayFetch(request, url, env, ctx, meter) {
     if (url.pathname === '/healthz') return healthz(env);
 
     if (request.method !== 'GET' && request.method !== 'HEAD') {
@@ -130,9 +194,9 @@ async function gatewayFetch(request, env, ctx, meter) {
       return forwardOfficial(request, env, route, 'official-other-version');
     }
 
-    const digest = lookup(route);
-    if (digest !== null) {
-      const served = await serveFromR2(request, env, ctx, route, digest, meter);
+    const entry = lookupEntry(route);
+    if (entry !== null) {
+      const served = await serveFromR2(request, env, ctx, route, entry, meter);
       if (served !== null) return served;
       return forwardOfficial(request, env, route, 'official-r2-unavailable');
     }
@@ -207,15 +271,36 @@ function decodeSegments(pathname) {
  * work.  Every candidate key is fully qualified before it is compared, so a
  * request can never collide with an object name by accident.
  */
-export function lookup(route) {
-  const candidates = [route.resource];
-  if (!route.resource.includes('/')) candidates.push(ASSET_PREFIX + route.resource);
-  for (const candidate of candidates) {
-    if (!candidate.startsWith(ASSET_PREFIX)) continue;
-    const digest = OBJECTS.get(candidate);
-    if (digest) return digest;
+function lookupEntry(route) {
+  const candidates = [];
+  if (route.resource.startsWith(ASSET_PREFIX)) {
+    candidates.push(route.resource.slice(ASSET_PREFIX.length));
+  } else if (!route.resource.includes('/')) {
+    candidates.push(route.resource);
+  }
+  for (const rel of candidates) {
+    if (!Object.hasOwn(PATHS, rel)) continue;
+    const row = DIGESTS[PATHS[rel]];
+    if (!Array.isArray(row) || row.length < 2) continue;
+    let packDigest = null;
+    let packSize = null;
+    let offset = null;
+    if (row.length >= 4 && Number.isSafeInteger(row[2]) && Number.isSafeInteger(row[3])) {
+      const pack = PACK_LIST[row[2]];
+      if (Array.isArray(pack) && pack.length === 2) {
+        packDigest = pack[0];
+        packSize = pack[1];
+        offset = row[3];
+      }
+    }
+    return { digest: row[0], size: row[1], packDigest, packSize, offset };
   }
   return null;
+}
+
+export function lookup(route) {
+  const entry = lookupEntry(route);
+  return entry ? entry.digest : null;
 }
 
 /* ------------------------------------------------ immutable R2 objects */
@@ -224,7 +309,8 @@ export function lookup(route) {
  * Returns R2/edge bytes, or null for the official fallback. R2 bindings do not
  * automatically populate the CDN, so the Cache API stores complete objects.
  */
-async function serveFromR2(request, env, ctx, route, digest, meter) {
+async function serveFromR2(request, env, ctx, route, entry, meter) {
+  const { digest, size } = entry;
   const etag = `"${digest}"`;
 
   const validators = (request.headers.get('if-none-match') || '').split(',').map(value => value.trim().replace(/^W\//, ''));
@@ -237,22 +323,21 @@ async function serveFromR2(request, env, ctx, route, digest, meter) {
   if (request.method === 'HEAD') {
     return new Response(null, {
       status: 200,
-      headers: objectHeaders(route, digest, SIZES.get(digest), { 'x-mltd-cache': 'index' }),
+      headers: objectHeaders(route, digest, size, { 'x-mltd-cache': 'index' }),
     });
   }
 
   const objectUrl = `${OBJECT_BASE}/${digest}`;
   const ifRange = request.headers.get('if-range');
   const rangeHeader = !ifRange || ifRange === etag ? request.headers.get('range') : null;
-  const size = SIZES.get(digest);
   const range = parseRange(rangeHeader, size);
   if (range === false) return new Response(null, {status: 416, headers: {
     'content-range': `bytes */${size}`, 'cache-control': 'no-store',
   }});
   // Small objects share cached pack bytes. The original single-object
   // path remains a fallback if a pack is missing/corrupt/unavailable.
-  if (PACKS.has(digest)) {
-    const packed = await servePackedObject(env, ctx, route, digest, range, meter);
+  if (entry.packDigest !== null) {
+    const packed = await servePackedObject(env, ctx, route, entry, range, meter);
     if (packed !== null) return packed;
   }
   const rangeCacheable = range && size > 0 && size <= RANGED_FULL_CACHE_MAX_BYTES;
@@ -278,7 +363,7 @@ async function serveFromR2(request, env, ctx, route, digest, meter) {
         } else {
           return new Response(hit.body, {
             status: 200,
-            headers: objectHeaders(route, digest, hit.headers.get('content-length') || SIZES.get(digest), {
+            headers: objectHeaders(route, digest, hit.headers.get('content-length') || size, {
               'x-mltd-cache': 'hit',
             }),
           });
@@ -334,7 +419,7 @@ async function serveFromR2(request, env, ctx, route, digest, meter) {
     }
   }
 
-  const out = objectHeaders(route, digest, upstream.headers.get('content-length') || SIZES.get(digest), {
+  const out = objectHeaders(route, digest, upstream.headers.get('content-length') || size, {
     'x-mltd-cache': cache ? 'miss' : 'bypass',
   });
   const contentType = upstream.headers.get('content-type');
@@ -354,10 +439,25 @@ async function serveFromR2(request, env, ctx, route, digest, meter) {
   return new Response(upstream.body, { status: upstream.status, headers: out });
 }
 
+function rememberPackInMemory(packDigest, bytes) {
+  PACK_MEM_CACHE.delete(packDigest);
+  PACK_MEM_CACHE.set(packDigest, bytes);
+  if (PACK_MEM_CACHE.size > PACK_MEM_MAX_ENTRIES) {
+    const oldest = PACK_MEM_CACHE.keys().next().value;
+    PACK_MEM_CACHE.delete(oldest);
+  }
+}
+
 /** One immutable pack serves many independent client URLs and range requests.
  * Concurrent misses in one isolate share the same R2 GetObject call.
  */
 async function readImmutablePack(env, ctx, packDigest, expectedSize, meter) {
+  const mem = PACK_MEM_CACHE.get(packDigest);
+  if (mem && mem.byteLength === expectedSize) {
+    PACK_MEM_CACHE.delete(packDigest);
+    PACK_MEM_CACHE.set(packDigest, mem);
+    return {bytes: mem, source: 'pack-hit'};
+  }
   if (PACK_INFLIGHT.has(packDigest)) {
     // A concurrent request shares the original invocation's GET.
     meter.sharedPack = true;
@@ -371,7 +471,10 @@ async function readImmutablePack(env, ctx, packDigest, expectedSize, meter) {
         const hit = await cache.match(key);
         if (hit) {
           const bytes = new Uint8Array(await hit.arrayBuffer());
-          if (bytes.byteLength === expectedSize) return {bytes, source: 'pack-hit'};
+          if (bytes.byteLength === expectedSize) {
+            rememberPackInMemory(packDigest, bytes);
+            return {bytes, source: 'pack-hit'};
+          }
           console.log(`invalid cached pack size for ${packDigest}`);
         }
       } catch (error) {
@@ -388,6 +491,7 @@ async function readImmutablePack(env, ctx, packDigest, expectedSize, meter) {
     const actual = [...new Uint8Array(await crypto.subtle.digest('SHA-256', bytes))]
       .map(octet => octet.toString(16).padStart(2, '0')).join('');
     if (actual !== packDigest) return null;
+    rememberPackInMemory(packDigest, bytes);
     if (cache) {
       try {
         const pending = cache.put(key, storable(new Response(bytes)));
@@ -406,12 +510,8 @@ async function readImmutablePack(env, ctx, packDigest, expectedSize, meter) {
   return loading;
 }
 
-async function servePackedObject(env, ctx, route, digest, range, meter) {
-  const pin = PACKS.get(digest);
-  if (!Array.isArray(pin) || pin.length !== 2) return null;
-  const [packDigest, offset] = pin;
-  const packSize = PACK_SIZES.get(packDigest);
-  const size = SIZES.get(digest);
+async function servePackedObject(env, ctx, route, entry, range, meter) {
+  const { digest, size, packDigest, packSize, offset } = entry;
   if (!/^[0-9a-f]{64}$/.test(packDigest) ||
       !Number.isSafeInteger(offset) || offset < 0 ||
       !Number.isSafeInteger(size) || size <= 0 ||
@@ -733,13 +833,13 @@ function healthz(env) {
         ok: true,
         kind: 'mltd-asset-gateway',
         asset_version: ASSET_VERSION,
-        source_commit: index.source_commit,
-        repository: index.repository,
-        indexed_paths: OBJECTS.size,
-        runtime_keys: index.runtime_keys,
-        logical_keys: index.logical_keys,
-        release_bytes: index.total_bytes,
-        built_at: index.built_at,
+        source_commit: TABLE.meta.sourceCommit,
+        repository: TABLE.meta.repository,
+        indexed_paths: PATH_COUNT,
+        runtime_keys: TABLE.meta.runtimeKeys,
+        logical_keys: TABLE.meta.logicalKeys,
+        release_bytes: TABLE.meta.totalBytes,
+        built_at: TABLE.meta.builtAt,
         official_base: String((env && env.OFFICIAL_BASE) || DEFAULT_OFFICIAL_BASE),
         object_base: OBJECT_BASE,
         object_store: 'r2',

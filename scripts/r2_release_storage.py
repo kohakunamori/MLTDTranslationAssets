@@ -41,6 +41,8 @@ CACHE_UPLOAD_CHUNK_BYTES = 8 * 1024 * 1024
 # Keep edge-cache entries small. Most released assets are under 64 KiB.
 PACK_MAX_MEMBER_BYTES = 256 * 1024
 PACK_TARGET_BYTES = 1024 * 1024
+# Fixed hash-prefix buckets isolate churn: changing k objects only repacks <= k buckets.
+PACK_BUCKETS = 128
 
 
 def sha256(path):
@@ -591,7 +593,9 @@ def publish_small_object_packs(sources, sizes, transport):
             native = _native_call("pack-build", sources=[
                 {"digest": digest, "path": str(source), "size": size}
                 for digest, source, size in eligible], out_dir=directory,
-                limits={"max_member_bytes": PACK_MAX_MEMBER_BYTES, "target_bytes": PACK_TARGET_BYTES})
+                limits={"max_member_bytes": PACK_MAX_MEMBER_BYTES,
+                        "target_bytes": PACK_TARGET_BYTES,
+                        "buckets": PACK_BUCKETS})
         except NativeError as error:
             raise ValueError(str(error)) from error
         if native is not None:
@@ -617,16 +621,21 @@ def publish_small_object_packs(sources, sizes, transport):
             target.unlink()
             offsets, current_size = [], 0
 
-        for digest, source, size in eligible:
-            if current_size and current_size + size > PACK_TARGET_BYTES:
-                flush()
-            if sha256(source) != digest:
-                raise ValueError(f'Small-object pack source changed: {digest}')
-            with source.open('rb') as incoming, target.open('ab') as packed:
-                shutil.copyfileobj(incoming, packed, length=1024 * 1024)
-            offsets.append((digest, current_size))
-            current_size += size
-        flush()
+        by_bucket = {}
+        for item in eligible:
+            bucket = (int(item[0][:2], 16) * PACK_BUCKETS) >> 8
+            by_bucket.setdefault(bucket, []).append(item)
+        for bucket in sorted(by_bucket):
+            for digest, source, size in by_bucket[bucket]:
+                if current_size and current_size + size > PACK_TARGET_BYTES:
+                    flush()
+                if sha256(source) != digest:
+                    raise ValueError(f'Small-object pack source changed: {digest}')
+                with source.open('rb') as incoming, target.open('ab') as packed:
+                    shutil.copyfileobj(incoming, packed, length=1024 * 1024)
+                offsets.append((digest, current_size))
+                current_size += size
+            flush()
     print(f'R2 edge packs: {len(members)} small objects in {len(pack_sizes)} '
           f'immutable packs ({sum(pack_sizes.values()) / 1024**2:.1f} MiB)', flush=True)
     return dict(sorted(members.items())), dict(sorted(pack_sizes.items()))

@@ -5,6 +5,7 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
+	"fmt"
 	"os"
 	"path/filepath"
 	"sort"
@@ -57,10 +58,25 @@ type expectedPack struct {
 }
 
 func expectedPacks(fixtures []sourceFixture, limits Limits) []expectedPack {
+	buckets := limits.Buckets
+	if buckets == 0 {
+		buckets = defaultBuckets
+	}
 	sorted := append([]sourceFixture(nil), fixtures...)
 	sort.Slice(sorted, func(i, j int) bool {
 		return sorted[i].Source.Digest < sorted[j].Source.Digest
 	})
+	grouped := make([][]sourceFixture, buckets)
+	for _, fixture := range sorted {
+		if fixture.Source.Size <= 0 || fixture.Source.Size > limits.MaxMemberBytes {
+			continue
+		}
+		bucket, err := bucketIndex(fixture.Source.Digest, buckets)
+		if err != nil {
+			panic(err)
+		}
+		grouped[bucket] = append(grouped[bucket], fixture)
+	}
 	packs := make([]expectedPack, 0)
 	var current expectedPack
 	flush := func() {
@@ -72,17 +88,16 @@ func expectedPacks(fixtures []sourceFixture, limits Limits) []expectedPack {
 		packs = append(packs, current)
 		current = expectedPack{}
 	}
-	for _, fixture := range sorted {
-		if fixture.Source.Size <= 0 || fixture.Source.Size > limits.MaxMemberBytes {
-			continue
+	for _, group := range grouped {
+		for _, fixture := range group {
+			if current.size > 0 && current.size+fixture.Source.Size > limits.TargetBytes {
+				flush()
+			}
+			current.members = append(current.members, fixture)
+			current.size += fixture.Source.Size
 		}
-		if current.size > 0 && current.size+fixture.Source.Size > limits.TargetBytes {
-			flush()
-		}
-		current.members = append(current.members, fixture)
-		current.size += fixture.Source.Size
+		flush()
 	}
-	flush()
 	return packs
 }
 
@@ -97,6 +112,7 @@ func currentBody(members []sourceFixture) []byte {
 func TestBuildEligibilityBoundaryAndJSONShape(t *testing.T) {
 	root := t.TempDir()
 	limits := DefaultLimits()
+	limits.Buckets = 1
 	maximum := writeFixture(t, root, "maximum.bin", bytes.Repeat([]byte{0x5a}, int(limits.MaxMemberBytes)))
 	small := writeFixture(t, root, "small.bin", []byte("tail"))
 	zero := writeFixture(t, root, "zero.bin", nil)
@@ -182,7 +198,7 @@ func TestBuildGreedyOrderSplitOffsetsAndDedup(t *testing.T) {
 		writeFixture(t, root, "three-b.bin", []byte("ccc")),
 		writeFixture(t, root, "three-c.bin", []byte("ddd")),
 	}
-	limits := Limits{MaxMemberBytes: 4, TargetBytes: 8}
+	limits := Limits{MaxMemberBytes: 4, TargetBytes: 8, Buckets: 1}
 	expected := expectedPacks(fixtures, limits)
 	if len(expected) != 2 || len(expected[1].members) != 1 {
 		t.Fatalf("test fixture must split and retain the final singleton, got %#v", expected)
@@ -293,7 +309,7 @@ func TestBuildLeavesVerifiedDestinationUnchanged(t *testing.T) {
 	first := writeFixture(t, root, "first.bin", []byte("first"))
 	second := writeFixture(t, root, "second.bin", []byte("second"))
 	outDir := filepath.Join(root, "packs")
-	limits := Limits{MaxMemberBytes: 8, TargetBytes: 16}
+	limits := Limits{MaxMemberBytes: 8, TargetBytes: 16, Buckets: 1}
 	firstResult, err := Build([]Source{first.Source, second.Source}, outDir, limits)
 	if err != nil {
 		t.Fatal(err)
@@ -362,6 +378,8 @@ func TestBuildRejectsUnsafeLimits(t *testing.T) {
 		{name: "member above target", limits: Limits{MaxMemberBytes: 16, TargetBytes: 8}},
 		{name: "member above hard maximum", limits: Limits{MaxMemberBytes: defaultMaxMemberBytes + 1, TargetBytes: defaultTargetBytes}},
 		{name: "target above hard maximum", limits: Limits{MaxMemberBytes: 4, TargetBytes: defaultTargetBytes + 1}},
+		{name: "negative buckets", limits: Limits{MaxMemberBytes: 4, TargetBytes: 16, Buckets: -1}},
+		{name: "buckets above hard maximum", limits: Limits{MaxMemberBytes: 4, TargetBytes: 16, Buckets: maxBuckets + 1}},
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
@@ -375,5 +393,56 @@ func TestBuildRejectsUnsafeLimits(t *testing.T) {
 				t.Fatalf("invalid limits created output: %v", statErr)
 			}
 		})
+	}
+}
+
+func TestBuildBucketIsolationPreventsRippleInvalidation(t *testing.T) {
+	root := t.TempDir()
+	base := make([]Source, 0, 24)
+	for i := 0; i < 24; i++ {
+		f := writeFixture(t, root, fmt.Sprintf("base-%02d.bin", i), []byte(fmt.Sprintf("item-payload-%02d", i)))
+		base = append(base, f.Source)
+	}
+	limits := Limits{MaxMemberBytes: 64, TargetBytes: 256, Buckets: 8}
+	first, err := Build(base, filepath.Join(root, "packs-1"), limits)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(first.PackSizes) < 4 {
+		t.Fatalf("expected fixtures to span multiple buckets, got %d packs", len(first.PackSizes))
+	}
+
+	extra := writeFixture(t, root, "extra.bin", []byte("single-added-object"))
+	targetBucket, err := bucketIndex(extra.Source.Digest, limits.Buckets)
+	if err != nil {
+		t.Fatal(err)
+	}
+	updated := append(append([]Source(nil), base...), extra.Source)
+	second, err := Build(updated, filepath.Join(root, "packs-2"), limits)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	changedPacks := 0
+	for packDigest := range first.PackSizes {
+		if _, kept := second.PackSizes[packDigest]; !kept {
+			changedPacks++
+		}
+	}
+	if changedPacks > 1 {
+		t.Fatalf("adding 1 object invalidated %d existing packs (expected <= 1)", changedPacks)
+	}
+	for _, src := range base {
+		b, err := bucketIndex(src.Digest, limits.Buckets)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if b == targetBucket {
+			continue
+		}
+		if first.PackedObjects[src.Digest] != second.PackedObjects[src.Digest] {
+			t.Fatalf("untouched bucket %d changed pin for %s: %v -> %v",
+				b, src.Digest, first.PackedObjects[src.Digest], second.PackedObjects[src.Digest])
+		}
 	}
 }
