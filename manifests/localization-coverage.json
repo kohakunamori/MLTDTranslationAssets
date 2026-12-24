@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
-  "asset_version": "1080270",
-  "official_index_sha256": "7f8e2b4d1005c7460753584a457237419741af224592198d015f4b573abc563e",
+  "asset_version": "1080300",
+  "official_index_sha256": "d32b1967bbcfda29bcdd4cc60ba9a538ceb74b0efb5e3d4be39ffc1d1a678834",
   "source_sync_complete": true,
   "sources": {
     "gtx_text": {
-      "official_bundles": 12122,
+      "official_bundles": 12176,
       "unsynchronized_bundles": []
     },
     "song_lyrics": {
@@ -19,7 +19,8 @@
   },
   "locales": {
     "accepted": 429189,
-    "accepted_with_kana_candidates": 3384
+    "accepted_with_kana_candidates": 3384,
+    "untranslated": 224
   },
   "repair_candidates": [],
   "images": {
@@ -8660,7 +8661,7 @@
         ]
       },
       "achievement": {
-        "official_bundles": 6940,
+        "official_bundles": 6941,
         "reviewed_bundles": 0,
         "generated_bundles": 0,
         "missing_reviewed_bundles": [
@@ -14722,6 +14723,7 @@
           "achievement_695.unity3d",
           "achievement_6950.unity3d",
           "achievement_6953.unity3d",
+          "achievement_6954.unity3d",
           "achievement_6958.unity3d",
           "achievement_6959.unity3d",
           "achievement_696.unity3d",
@@ -21664,6 +21666,7 @@
           "achievement_695.unity3d",
           "achievement_6950.unity3d",
           "achievement_6953.unity3d",
+          "achievement_6954.unity3d",
           "achievement_6958.unity3d",
           "achievement_6959.unity3d",
           "achievement_696.unity3d",
@@ -31653,7 +31656,7 @@
         ]
       },
       "item_icons": {
-        "official_bundles": 3533,
+        "official_bundles": 3534,
         "reviewed_bundles": 0,
         "generated_bundles": 0,
         "missing_reviewed_bundles": [
@@ -32500,6 +32503,7 @@
           "item_30001.unity3d",
           "item_30002.unity3d",
           "item_30003.unity3d",
+          "item_30004.unity3d",
           "item_3001.unity3d",
           "item_31000.unity3d",
           "item_31001.unity3d",
@@ -36035,6 +36039,7 @@
           "item_30001.unity3d",
           "item_30002.unity3d",
           "item_30003.unity3d",
+          "item_30004.unity3d",
           "item_3001.unity3d",
           "item_31000.unity3d",
           "item_31001.unity3d",
