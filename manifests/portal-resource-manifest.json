@@ -53639,8 +53639,8 @@
       "bundles": {
         "MB_jp.gtx": {
           "pending": 0,
-          "total": 10390,
-          "translated": 10390,
+          "total": 10396,
+          "translated": 10396,
           "untranslated": 0
         }
       },
@@ -53653,8 +53653,8 @@
       "pending": 0,
       "reused": 0,
       "suggested": 0,
-      "total": 10390,
-      "translated": 10390,
+      "total": 10396,
+      "translated": 10396,
       "unit": "句",
       "untranslated": 0
     },
@@ -78331,8 +78331,8 @@
     {
       "id": "dialogue",
       "pending": 0,
-      "total": 38393,
-      "translated": 38393,
+      "total": 38399,
+      "translated": 38399,
       "untranslated": 0
     },
     {
@@ -78350,24 +78350,24 @@
       "untranslated": 0
     }
   ],
-  "generated_at": "2026-12-23T15:04:05.271098+00:00",
+  "generated_at": "2026-12-24T03:03:39.632485+00:00",
   "kind": "assets",
   "release": {
-    "asset_version": "1080240",
-    "assets_commit": "78249a02e68d493be48f470171506c3a39cd7604",
-    "release_id": "assets-1080240",
+    "asset_version": "1080270",
+    "assets_commit": "9281f949b9fe811928c9c48c65940cdab26a0529",
+    "release_id": "assets-1080270",
     "server_schema_version": "v1",
-    "source_manifest_sha256": "eb526e6bad4dd8bb2866e6f9901de0e2bbef815b0ea24b0645e33b3e03a92fdb",
+    "source_manifest_sha256": "c125204a0433f3412a8174fa08c9b63f19cafb676a55f3101929a9769a4f37f5",
     "status": "published",
-    "updated_at": "2026-12-24T00:00:00+09:00"
+    "updated_at": "2026-12-24T12:00:00+09:00"
   },
   "schema": "mltd.portal.resource-manifest/v1",
   "source": {
-    "commit": "78249a02e68d493be48f470171506c3a39cd7604",
+    "commit": "9281f949b9fe811928c9c48c65940cdab26a0529",
     "generated_entry_count": 13746,
-    "generated_manifest_sha256": "eb526e6bad4dd8bb2866e6f9901de0e2bbef815b0ea24b0645e33b3e03a92fdb",
+    "generated_manifest_sha256": "c125204a0433f3412a8174fa08c9b63f19cafb676a55f3101929a9769a4f37f5",
     "repository": "kohakunamori/MLTDTranslationAssets",
-    "source_catalogue_sha256": "7df788a8c795ff96751f3716b6c5dfe517569124c07f8971d477776af79ff2e4",
+    "source_catalogue_sha256": "6ed22d3f025432c36a5add03d256987c80036e4004c8aeb4152162ccb4ec85a3",
     "summary": "github-assets-repository"
   },
   "summary_ready": true,
@@ -78376,8 +78376,8 @@
     "pending": 0,
     "reused": 0,
     "suggested": 0,
-    "total": 429183,
-    "translated": 429183,
+    "total": 429189,
+    "translated": 429189,
     "untranslated": 0
   }
 }
