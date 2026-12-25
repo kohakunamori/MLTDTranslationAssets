@@ -1,25 +1,26 @@
 {
   "schema_version": 1,
-  "asset_version": "1080332",
-  "official_index_sha256": "a51a61ae195ed8f7fb330ec9a52199f2aa245012a11fff7b92754914f3218095",
+  "asset_version": "1080350",
+  "official_index_sha256": "296499d42ca4bb4d798f683ba3981aa5ad7ba367036d34a8faaf411ab026d1e5",
   "source_sync_complete": true,
   "sources": {
     "gtx_text": {
-      "official_bundles": 12176,
+      "official_bundles": 12181,
       "unsynchronized_bundles": []
     },
     "song_lyrics": {
-      "official_bundles": 500,
+      "official_bundles": 501,
       "unsynchronized_bundles": []
     },
     "event_units": {
-      "official_bundles": 888,
+      "official_bundles": 909,
       "unsynchronized_bundles": []
     }
   },
   "locales": {
-    "accepted": 429821,
-    "accepted_with_kana_candidates": 3388
+    "accepted": 429823,
+    "accepted_with_kana_candidates": 3388,
+    "untranslated": 667
   },
   "repair_candidates": [],
   "images": {
@@ -4579,7 +4580,7 @@
         ]
       },
       "event_banners": {
-        "official_bundles": 653,
+        "official_bundles": 654,
         "reviewed_bundles": 114,
         "generated_bundles": 0,
         "missing_reviewed_bundles": [
@@ -5121,6 +5122,7 @@
           "event_0459_info.unity3d",
           "event_0460_2_info.unity3d",
           "event_0460_info.unity3d",
+          "event_0461_info.unity3d",
           "event_info0001.unity3d"
         ],
         "missing_generated_bundles": [
@@ -5776,6 +5778,7 @@
           "event_0459_info.unity3d",
           "event_0460_2_info.unity3d",
           "event_0460_info.unity3d",
+          "event_0461_info.unity3d",
           "event_info0001.unity3d"
         ]
       },
@@ -7389,7 +7392,7 @@
         ]
       },
       "titles_logos": {
-        "official_bundles": 633,
+        "official_bundles": 634,
         "reviewed_bundles": 0,
         "generated_bundles": 0,
         "missing_reviewed_bundles": [
@@ -7713,6 +7716,7 @@
           "event_0457_title.unity3d",
           "event_0458_title.unity3d",
           "event_0460_title.unity3d",
+          "event_0461_title.unity3d",
           "titlebg_00001.unity3d",
           "titlebg_00002.unity3d",
           "titlebg_00003.unity3d",
@@ -8348,6 +8352,7 @@
           "event_0457_title.unity3d",
           "event_0458_title.unity3d",
           "event_0460_title.unity3d",
+          "event_0461_title.unity3d",
           "titlebg_00001.unity3d",
           "titlebg_00002.unity3d",
           "titlebg_00003.unity3d",
@@ -22555,7 +22560,7 @@
         ]
       },
       "event_ui": {
-        "official_bundles": 2445,
+        "official_bundles": 2446,
         "reviewed_bundles": 0,
         "generated_bundles": 0,
         "missing_reviewed_bundles": [
@@ -25003,7 +25008,8 @@
           "event_0460_04.unity3d",
           "event_0460_05.unity3d",
           "event_0460_06.unity3d",
-          "event_0460_07.unity3d"
+          "event_0460_07.unity3d",
+          "event_0461.unity3d"
         ],
         "missing_generated_bundles": [
           "event_0001.unity3d",
@@ -27450,7 +27456,8 @@
           "event_0460_04.unity3d",
           "event_0460_05.unity3d",
           "event_0460_06.unity3d",
-          "event_0460_07.unity3d"
+          "event_0460_07.unity3d",
+          "event_0461.unity3d"
         ]
       },
       "login_bonus": {
@@ -28484,7 +28491,7 @@
         ]
       },
       "gasha": {
-        "official_bundles": 1583,
+        "official_bundles": 1584,
         "reviewed_bundles": 0,
         "generated_bundles": 0,
         "missing_reviewed_bundles": [
@@ -29049,6 +29056,7 @@
           "gasha01108.unity3d",
           "gasha01111.unity3d",
           "gasha01113.unity3d",
+          "gasha01116.unity3d",
           "gasha10001.unity3d",
           "gasha10002.unity3d",
           "gasha10003.unity3d",
@@ -30634,6 +30642,7 @@
           "gasha01108.unity3d",
           "gasha01111.unity3d",
           "gasha01113.unity3d",
+          "gasha01116.unity3d",
           "gasha10001.unity3d",
           "gasha10002.unity3d",
           "gasha10003.unity3d",
@@ -41277,7 +41286,7 @@
         ]
       },
       "event_talk_preview": {
-        "official_bundles": 1602,
+        "official_bundles": 1623,
         "reviewed_bundles": 0,
         "generated_bundles": 0,
         "missing_reviewed_bundles": [
@@ -42882,7 +42891,28 @@
           "event_talk_thumb_1827.unity3d",
           "event_talk_thumb_1828.unity3d",
           "event_talk_thumb_1829.unity3d",
-          "event_talk_thumb_1830.unity3d"
+          "event_talk_thumb_1830.unity3d",
+          "event_talk_thumb_1831.unity3d",
+          "event_talk_thumb_1832.unity3d",
+          "event_talk_thumb_1833.unity3d",
+          "event_talk_thumb_1834.unity3d",
+          "event_talk_thumb_1835.unity3d",
+          "event_talk_thumb_1836.unity3d",
+          "event_talk_thumb_1837.unity3d",
+          "event_talk_thumb_1838.unity3d",
+          "event_talk_thumb_1839.unity3d",
+          "event_talk_thumb_1840.unity3d",
+          "event_talk_thumb_1841.unity3d",
+          "event_talk_thumb_1842.unity3d",
+          "event_talk_thumb_1843.unity3d",
+          "event_talk_thumb_1844.unity3d",
+          "event_talk_thumb_1845.unity3d",
+          "event_talk_thumb_1846.unity3d",
+          "event_talk_thumb_1847.unity3d",
+          "event_talk_thumb_1848.unity3d",
+          "event_talk_thumb_1849.unity3d",
+          "event_talk_thumb_1850.unity3d",
+          "event_talk_thumb_1851.unity3d"
         ],
         "missing_generated_bundles": [
           "event_talk_thumb_0001.unity3d",
@@ -44486,7 +44516,28 @@
           "event_talk_thumb_1827.unity3d",
           "event_talk_thumb_1828.unity3d",
           "event_talk_thumb_1829.unity3d",
-          "event_talk_thumb_1830.unity3d"
+          "event_talk_thumb_1830.unity3d",
+          "event_talk_thumb_1831.unity3d",
+          "event_talk_thumb_1832.unity3d",
+          "event_talk_thumb_1833.unity3d",
+          "event_talk_thumb_1834.unity3d",
+          "event_talk_thumb_1835.unity3d",
+          "event_talk_thumb_1836.unity3d",
+          "event_talk_thumb_1837.unity3d",
+          "event_talk_thumb_1838.unity3d",
+          "event_talk_thumb_1839.unity3d",
+          "event_talk_thumb_1840.unity3d",
+          "event_talk_thumb_1841.unity3d",
+          "event_talk_thumb_1842.unity3d",
+          "event_talk_thumb_1843.unity3d",
+          "event_talk_thumb_1844.unity3d",
+          "event_talk_thumb_1845.unity3d",
+          "event_talk_thumb_1846.unity3d",
+          "event_talk_thumb_1847.unity3d",
+          "event_talk_thumb_1848.unity3d",
+          "event_talk_thumb_1849.unity3d",
+          "event_talk_thumb_1850.unity3d",
+          "event_talk_thumb_1851.unity3d"
         ]
       },
       "comic_thumbnail": {

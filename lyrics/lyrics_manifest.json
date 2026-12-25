@@ -3,10 +3,10 @@
   "kind": "mltd-lyrics-manifest",
   "description": "Bilingual synchronized lyrics with scrobj slot alignment",
   "counts": {
-    "total_songs": 500,
-    "total_slots": 14401,
+    "total_songs": 501,
+    "total_slots": 14429,
     "translated_slots": 12713,
-    "english_bypass_slots": 1688
+    "english_bypass_slots": 1700
   },
   "songs": [
     {
@@ -1163,6 +1163,11 @@
       "bundle": "scrobj_newdjo.unity3d",
       "slots": 34,
       "translated": 27
+    },
+    {
+      "bundle": "scrobj_newhmk.unity3d",
+      "slots": 28,
+      "translated": 0
     },
     {
       "bundle": "scrobj_newhya.unity3d",
