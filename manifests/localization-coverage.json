@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "asset_version": "1080350",
-  "official_index_sha256": "296499d42ca4bb4d798f683ba3981aa5ad7ba367036d34a8faaf411ab026d1e5",
+  "asset_version": "1080360",
+  "official_index_sha256": "ce29409d815dc0e75511fe544804427330abf88fc4d847b50ddb4a7dcf901e12",
   "source_sync_complete": true,
   "sources": {
     "gtx_text": {
@@ -19,7 +19,8 @@
   },
   "locales": {
     "accepted": 430490,
-    "accepted_with_kana_candidates": 3396
+    "accepted_with_kana_candidates": 3396,
+    "untranslated": 25
   },
   "repair_candidates": [],
   "images": {
@@ -27460,7 +27461,7 @@
         ]
       },
       "login_bonus": {
-        "official_bundles": 283,
+        "official_bundles": 284,
         "reviewed_bundles": 0,
         "generated_bundles": 0,
         "missing_reviewed_bundles": [
@@ -27746,7 +27747,8 @@
           "loginbonus_panel_282_1.unity3d",
           "loginbonus_panel_283_1.unity3d",
           "loginbonus_panel_284_1.unity3d",
-          "loginbonus_panel_286_1.unity3d"
+          "loginbonus_panel_286_1.unity3d",
+          "loginbonus_panel_287_1.unity3d"
         ],
         "missing_generated_bundles": [
           "loginbonus_panel_001_1.unity3d",
@@ -28031,7 +28033,8 @@
           "loginbonus_panel_282_1.unity3d",
           "loginbonus_panel_283_1.unity3d",
           "loginbonus_panel_284_1.unity3d",
-          "loginbonus_panel_286_1.unity3d"
+          "loginbonus_panel_286_1.unity3d",
+          "loginbonus_panel_287_1.unity3d"
         ]
       },
       "mycard_event_logo": {
